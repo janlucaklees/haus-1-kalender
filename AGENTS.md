@@ -38,11 +38,23 @@ Locale keys belong in `src/locales/de-DE.json` and should be accessed through
 
 ## Testing Guidelines
 
-There is currently no dedicated test framework configured in `package.json`.
+There is no unit test framework. The Pages workflow is the regression check: on
+pull requests and on pushes to `master` it prints the 2027 calendar and compares
+it pixel by pixel with `tests/fixtures/haus-1-kalender-2027.pdf`. A mismatch
+fails the run, blocks the deployment and uploads the difference images. Replace
+the reference PDF only when the printed calendar was meant to change.
+
 For behavior changes, verify locally with `bun run start` and check the rendered
 calendar in Chrome. For release changes, run `bun run build` and inspect the
 generated `dist/` output. Print-related changes should be checked through
 browser print preview, with Chrome as the primary target.
+
+## Dependency Updates
+
+Packages are updated once a year, on 28 December, by a scheduled Claude task in
+the cloud. It stays within the current major versions, opens one pull request
+and merges it only if the build and the PDF check pass. It never replaces the
+reference PDF. There are no monthly Dependabot updates.
 
 ## Commit & Pull Request Guidelines
 
