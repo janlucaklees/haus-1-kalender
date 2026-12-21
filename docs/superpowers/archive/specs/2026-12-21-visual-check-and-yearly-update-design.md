@@ -1,3 +1,5 @@
+> Archived 2026-12-21: historical record of a decision, not current behaviour. Do not edit.
+
 # Visual check on pull requests, and a yearly update
 
 Approved by JLK on 2026-12-21.

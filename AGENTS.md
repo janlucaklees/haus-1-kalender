@@ -49,6 +49,13 @@ calendar in Chrome. For release changes, run `bun run build` and inspect the
 generated `dist/` output. Print-related changes should be checked through
 browser print preview, with Chrome as the primary target.
 
+## Dependency Updates
+
+Packages are updated once a year, on 28 December, by a scheduled Claude task in
+the cloud. It stays within the current major versions, opens one pull request
+and merges it only if the build and the PDF check pass. It never replaces the
+reference PDF. There are no monthly Dependabot updates.
+
 ## Commit & Pull Request Guidelines
 
 The existing history uses short, imperative commit subjects, for example
