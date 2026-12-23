@@ -7,9 +7,11 @@ So far, this Calendar was created by hand on a computer, which was very tedious 
 In this small project I automated the generation of the community calendar with the tools I am used to work with.
 The end result can be accessed here: [janlucaklees.github.io/haus-1-kalender](https://janlucaklees.github.io/haus-1-kalender/)
 
-
 ## Direct PDF Download
+
 <!-- pdf-links:start -->
+
 - [2026 PDF](https://github.com/janlucaklees/haus-1-kalender/releases/download/2026/haus-1-kalender-2026.pdf)
 - [2027 PDF](https://github.com/janlucaklees/haus-1-kalender/releases/download/2027/haus-1-kalender-2027.pdf)
+
 <!-- pdf-links:end -->

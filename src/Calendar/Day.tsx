@@ -10,7 +10,7 @@ const weekdayStyle: RowStyle[] = [
 	rowStyles.white,
 	rowStyles.white,
 	rowStyles.white,
-	rowStyles.lightgray
+	rowStyles.lightgray,
 ];
 
 type DayProps = {
@@ -24,22 +24,24 @@ function Day({ date, numberOfTimeSlots, isPlaceholder }: DayProps) {
 
 	const weekday = getDay(date);
 
-	if( isPlaceholder ) {
+	if (isPlaceholder) {
 		return (
 			<DateRow
-				day=''
-				dayName=''
-				style={ rowStyles.invisible }
-				numberOfTimeSlots={ numberOfTimeSlots } />
+				day=""
+				dayName=""
+				style={rowStyles.invisible}
+				numberOfTimeSlots={numberOfTimeSlots}
+			/>
 		);
 	}
 
 	return (
 		<DateRow
-			day={ format(date, 'dd.') }
-			dayName={ t( 'day_names.' + weekday + '.abbrev' ) }
-			style={ weekdayStyle[ weekday ] }
-			numberOfTimeSlots={ numberOfTimeSlots } />
+			day={format(date, 'dd.')}
+			dayName={t('day_names.' + weekday + '.abbrev')}
+			style={weekdayStyle[weekday]}
+			numberOfTimeSlots={numberOfTimeSlots}
+		/>
 	);
 }
 

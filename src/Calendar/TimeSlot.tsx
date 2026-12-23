@@ -7,9 +7,9 @@ export type TimeSlotProps = {
 
 function TimeSlot({ label, description }: TimeSlotProps) {
 	return (
-		<th className={ classes.cell }>
-			<h2 className={ classes.label }>{ label }</h2>
-			<span className={ classes.description }>{ description }</span>
+		<th className={classes.cell}>
+			<h2 className={classes.label}>{label}</h2>
+			<span className={classes.description}>{description}</span>
 		</th>
 	);
 }
