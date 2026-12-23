@@ -85,21 +85,3 @@ jobs:
                 gh release delete-asset "$PDF_YEAR" "$asset" --yes
               fi
             done
-
-      - name: Update README PDF links
-        run: >
-          node scripts/update-pdf-links.mjs
-          "${{ steps.years.outputs.current_year }}"
-          "${{ github.repository }}"
-
-      - name: Commit README update
-        run: |
-          if git diff --quiet README.md; then
-            exit 0
-          fi
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md
-          git commit -m "Update PDF links for ${{ steps.years.outputs.current_year }}"
-          git push origin "HEAD:${{ github.ref_name }}"
