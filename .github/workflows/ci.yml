@@ -1,0 +1,81 @@
+name: CI
+
+# A pull request gets the light checks. A push to master gets the light checks
+# and the smoke test; when both pass, stable moves to that commit and the site
+# is built from stable and deployed.
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+
+# Runs on master queue and are never cancelled, or stable would stay behind.
+# A newer push to a pull request replaces the run of the older one.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || 'master' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+
+jobs:
+  # The ruleset on master requires this job by its name. It runs on every pull
+  # request, without a path filter and without an `if`: GitHub would wait
+  # forever for the first and count the second as passed.
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - run: mise run worktree:init
+      - run: mise run deps
+      - run: mise run format:check
+      - run: mise run lint
+      - run: mise run typecheck
+      - uses: fsfe/reuse-action@v6
+      - run: mise run build
+
+  smoke:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - run: mise run worktree:init
+      - run: mise run deps
+      - run: mise run test:smoke
+      - name: Upload the PDF difference
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pdf-regression-diff
+          path: tests/output
+
+  promote:
+    if: github.event_name == 'push'
+    needs: [checks, smoke]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Fast-forward stable to the tested commit
+        run: git push origin HEAD:refs/heads/stable
+
+  # Called from here rather than started by the push to stable: a push made
+  # with the workflow's own token starts no other workflow, and the Pages
+  # environment accepts deployments from runs on master only.
+  pages:
+    needs: promote
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
