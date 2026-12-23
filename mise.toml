@@ -1,0 +1,139 @@
+# The one entry point for working on this repository. Every tool runs in the
+# devtools image (devtools/Dockerfile); the host needs only mise, Docker,
+# lefthook and reuse.
+
+[env]
+_.file = ".env"
+HOST_UID = "{{ exec(command='id -u') }}"
+HOST_GID = "{{ exec(command='id -g') }}"
+# Named after the image's contents, so that checkouts on different versions of
+# it never replace each other's image.
+DEVTOOLS_IMAGE = "haus-1-kalender-devtools:{{ exec(command='cat \"$(git rev-parse --show-toplevel)\"/devtools/* | sha256sum | cut -c1-12') }}"
+
+# ---------------------------------------------------------------- set-up
+
+[tasks.init]
+description = "Sets up this checkout from a fresh clone or a new worktree; safe to run again"
+depends = ["repo:init", "worktree:init"]
+run = "mise run deps"
+
+[tasks."repo:init"]
+description = "Once per repository: git hooks and the network shared with the machine's Traefik"
+depends = ["hooks:install", "network:create"]
+
+[tasks."hooks:install"]
+description = "Installs the git hooks"
+run = "lefthook install"
+
+[tasks."network:create"]
+description = "Creates the network shared with the machine's Traefik if it is missing"
+run = "docker network inspect traefik_network >/dev/null 2>&1 || docker network create traefik_network >/dev/null"
+
+[tasks."worktree:init"]
+description = "Once per checkout: its .env, with the checkout's branch in BRANCH_NAME"
+run = '''
+set -eu
+main=$(git worktree list --porcelain | awk '/^worktree /{print substr($0, 10); exit}')
+here=$(git rev-parse --show-toplevel)
+
+# The main checkout starts from the example; a worktree takes the main
+# checkout's settings and stops when there are none.
+if [ ! -f .env ]; then
+  if [ "$main" = "$here" ]; then
+    cp .env.example .env
+    echo "Created .env from .env.example"
+  elif [ -f "$main/.env" ]; then
+    cp "$main/.env" .env
+    echo "Copied .env from the main checkout"
+  else
+    echo "error: $main/.env is missing. Run 'mise run init' in the main checkout first." >&2
+    exit 1
+  fi
+fi
+
+# The branch without its prefix, as a name a hostname can carry. A detached
+# checkout (CI) keeps the name it has.
+branch=$(git branch --show-current)
+if [ -n "$branch" ]; then
+  slug=$(printf '%s' "${branch##*/}" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//' | cut -c1-40)
+  sed -i "s/^BRANCH_NAME=.*/BRANCH_NAME=${slug}/" .env
+  echo "BRANCH_NAME=${slug}"
+fi
+'''
+
+[tasks."devtools:build"]
+description = "Builds the devtools image unless this version of it exists already"
+run = "docker image inspect \"$DEVTOOLS_IMAGE\" >/dev/null 2>&1 || docker compose build app"
+
+[tasks.deps]
+description = "Installs the packages from bun.lock into node_modules"
+depends = ["devtools:build"]
+run = "docker compose run --rm -T tools bun install --frozen-lockfile"
+
+# ---------------------------------------------------------------- running
+
+[tasks.start]
+description = "Starts the development server with hot reloading, behind the machine's Traefik"
+depends = ["network:create", "devtools:build"]
+run = [
+  "docker compose up -d app",
+  "echo \"http://${BRANCH_NAME}.${PROJECT_NAME}.localhost/haus-1-kalender/\"",
+]
+
+[tasks.stop]
+description = "Stops this checkout's development server and preview"
+run = "docker compose --profile preview down"
+
+[tasks.logs]
+description = "Follows the development server's log"
+run = "docker compose logs -f app"
+
+[tasks.build]
+description = "Type-checks and builds the production site into dist/"
+run = "docker compose run --rm -T tools bun run build"
+
+[tasks.preview]
+description = "Serves the production build from dist/ behind the machine's Traefik"
+depends = ["network:create", "build"]
+run = [
+  "docker compose --profile preview up -d preview",
+  "echo \"http://preview.${BRANCH_NAME}.${PROJECT_NAME}.localhost/haus-1-kalender/\"",
+]
+
+# ---------------------------------------------------------------- checks
+
+[tasks.format]
+description = "Formats the whole repository with Prettier"
+run = "docker compose run --rm -T tools node_modules/.bin/prettier --write ."
+
+[tasks."format:check"]
+description = "Checks that the whole repository is formatted"
+run = "docker compose run --rm -T tools node_modules/.bin/prettier --check ."
+
+[tasks.lint]
+description = "Lints the code with ESLint"
+run = "docker compose run --rm -T tools node_modules/.bin/eslint ."
+
+[tasks.typecheck]
+description = "Type-checks the code"
+run = "docker compose run --rm -T tools node_modules/.bin/tsc --noEmit"
+
+[tasks.reuse]
+description = "Checks that every file carries its licence (REUSE)"
+run = "reuse lint"
+
+[tasks.check]
+description = "The light checks a pull request runs: format, lint, type check, REUSE, build"
+depends = ["format:check", "lint", "typecheck", "reuse", "build"]
+
+# ---------------------------------------------------------------- tests
+
+[tasks."test:smoke"]
+description = "Prints the 2027 calendar and compares it with the reference PDF (every commit, and before stable moves)"
+depends = ["build"]
+run = "docker compose run --rm -T tools bash tests/pdf-check.sh"
+
+[tasks."test:regression"]
+description = "The full suite, every night: today the same PDF comparison, the project's only test"
+depends = ["build"]
+run = "docker compose run --rm -T tools bash tests/pdf-check.sh"

@@ -1,0 +1,53 @@
+# Runs in every checkout at once without trouble: each step is a throwaway
+# container of this checkout's compose project.
+pre-commit:
+  piped: true
+  commands:
+    1_format:
+      glob: '*'
+      stage_fixed: true
+      run: mise exec -- docker compose run --rm -T tools node_modules/.bin/prettier --ignore-unknown --write {staged_files}
+    2_lint:
+      run: mise run lint
+    3_typecheck:
+      run: mise run typecheck
+    4_reuse:
+      run: mise run reuse
+    # The smoke test depends on the build, so this step builds first.
+    5_build_and_smoke:
+      run: mise run test:smoke
+
+commit-msg:
+  commands:
+    conventional-commit:
+      run: |
+        header=$(head -n1 "{1}")
+        case "$header" in Merge\ *) exit 0 ;; esac
+        if ! printf '%s\n' "$header" | grep -qE '^(feat|fix|chore|docs|style|refactor|perf|test|build|ci|revert)(\([^)]+\))?!?: .+'; then
+          echo "Refused: the first line is not a Conventional Commit."
+          echo "  Got:      $header"
+          echo "  Expected: <type>(<scope>)!: <text>, scope and ! optional"
+          echo "  Types:    feat fix chore docs style refactor perf test build ci revert"
+          exit 1
+        fi
+
+pre-push:
+  commands:
+    tags:
+      run: |
+        while read -r local_ref _ _ _; do
+          case "$local_ref" in refs/tags/*) ;; *) continue ;; esac
+          tag=${local_ref#refs/tags/}
+          if ! printf '%s\n' "$tag" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "Refused tag '$tag': it must be a version, vMAJOR.MINOR.PATCH." >&2
+            exit 1
+          fi
+          if [ "$(git for-each-ref "$local_ref" --format='%(objecttype)')" != tag ]; then
+            echo "Refused tag '$tag': it must be annotated." >&2
+            exit 1
+          fi
+          if [ -z "$(git for-each-ref "$local_ref" --format='%(contents)')" ]; then
+            echo "Refused tag '$tag': it needs a message." >&2
+            exit 1
+          fi
+        done

@@ -1,0 +1,9 @@
+version = 1
+
+# One person's work under one licence, so this says it once instead of a
+# header in every file.
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2018 - 2026 Jan-Luca Klees"
+SPDX-License-Identifier = "ISC"
