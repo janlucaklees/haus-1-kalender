@@ -24,9 +24,12 @@ Check print changes in Chrome's print preview: Chrome is the target.
 
 - `ci.yml`: light checks on pull requests; on `master` also the PDF check,
   then `stable` moves and `pages.yml` deploys the site from it.
+- `pages.yml` also prints this year and next year into the site, at the fixed
+  addresses the README links to, and redeploys on 1 January to roll them on.
 - `regression.yml`: the PDF check at night, when `master` changed.
-- `yearly-pdf.yml`: on 1 January, prints next year from the live site, attaches
-  it to a release named after the year and updates the README's links.
+- `yearly-pdf.yml`: on 1 January, prints next year from the live site and
+  attaches it to a release named after the year, as an archive. It never
+  writes to `master`.
 - Packages are updated once a year, on 28 December, by a scheduled Claude task
   in the cloud: within the current major versions, one pull request, merged
   only when its checks pass. It never replaces the reference PDF.

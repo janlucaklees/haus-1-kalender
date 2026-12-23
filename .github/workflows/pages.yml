@@ -1,9 +1,14 @@
 name: Pages
 
-# Builds the site from stable and deploys it. Started by CI once stable has
-# moved; see ci.yml.
+# Builds the site from stable, prints this year and next year as PDFs at the
+# fixed addresses the README links to, and deploys it. Started by CI once
+# stable has moved (see ci.yml), and on 1 January so that the two PDFs move on
+# by a year.
 on:
   workflow_call:
+  schedule:
+    - cron: '5 0 1 1 *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -22,13 +27,17 @@ jobs:
       - uses: jdx/mise-action@v5
       - run: mise run worktree:init
       - run: mise run deps
-      - run: mise run build
+      - run: mise run pdfs
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
   deploy:
     needs: build
+    # One deploy at a time; a later one waits instead of being cancelled.
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       pages: write

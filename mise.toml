@@ -100,6 +100,16 @@ run = [
   "echo \"http://preview.${BRANCH_NAME}.${PROJECT_NAME}.localhost/haus-1-kalender/\"",
 ]
 
+[tasks.pdfs]
+description = "Prints this year and next year into dist/, under the fixed names the README links to"
+depends = ["build"]
+run = '''
+year=$(TZ=Europe/Berlin date +%Y)
+docker compose run --rm -T tools bash scripts/print.sh \
+  "${year}=dist/haus-1-kalender-dieses-jahr.pdf" \
+  "$((year + 1))=dist/haus-1-kalender-naechstes-jahr.pdf"
+'''
+
 # ---------------------------------------------------------------- checks
 
 [tasks.format]

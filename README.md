@@ -9,9 +9,7 @@ The end result can be accessed here: [janlucaklees.github.io/haus-1-kalender](ht
 
 ## Direct PDF Download
 
-<!-- pdf-links:start -->
+- [This year's PDF](https://janlucaklees.github.io/haus-1-kalender/haus-1-kalender-dieses-jahr.pdf)
+- [Next year's PDF](https://janlucaklees.github.io/haus-1-kalender/haus-1-kalender-naechstes-jahr.pdf)
 
-- [2026 PDF](https://github.com/janlucaklees/haus-1-kalender/releases/download/2026/haus-1-kalender-2026.pdf)
-- [2027 PDF](https://github.com/janlucaklees/haus-1-kalender/releases/download/2027/haus-1-kalender-2027.pdf)
-
-<!-- pdf-links:end -->
+Earlier years are kept as [releases](https://github.com/janlucaklees/haus-1-kalender/releases).

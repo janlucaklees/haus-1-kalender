@@ -1,47 +1,16 @@
 #!/usr/bin/env bash
-# Prints the 2027 calendar from the production build in dist/ and compares it page by
-# page with tests/fixtures/haus-1-kalender-2027.pdf. Runs inside the devtools
-# image (`mise run test:smoke`). The output, difference images included, stays
-# in tests/output for a look after a failure.
+# Prints the 2027 calendar from the production build in dist/ and compares
+# it page by page with tests/fixtures/haus-1-kalender-2027.pdf. Runs inside
+# the devtools image (`mise run test:smoke`). The output, difference images
+# included, stays in tests/output for a look after a failure.
 set -euo pipefail
 
-url='http://127.0.0.1:4173/haus-1-kalender/?year=2027'
 out=tests/output
 
 command rm -rf "$out"
 mkdir -p "$out/golden" "$out/current" "$out/diff"
 
-bun run preview -- --host 127.0.0.1 --port 4173 --strictPort \
-	>"$out/preview.log" 2>&1 &
-preview_pid=$!
-trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
-
-# The preview server takes a moment; wait for it instead of guessing.
-for _ in $(seq 1 30); do
-	if curl --fail --silent --output /dev/null "$url"; then
-		break
-	fi
-	if ! kill -0 "$preview_pid" 2>/dev/null; then
-		cat "$out/preview.log"
-		exit 1
-	fi
-	sleep 1
-done
-curl --fail --silent --output /dev/null "$url" || {
-	cat "$out/preview.log"
-	exit 1
-}
-
-chrome=$(command -v chromium || command -v google-chrome)
-"$chrome" \
-	--headless \
-	--disable-gpu \
-	--no-sandbox \
-	--run-all-compositor-stages-before-draw \
-	--virtual-time-budget=5000 \
-	--no-pdf-header-footer \
-	--print-to-pdf="$out/haus-1-kalender-2027.pdf" \
-	"$url" 2>"$out/chrome.log"
+bash scripts/print.sh 2027="$out/haus-1-kalender-2027.pdf"
 
 pdftoppm -png -r 144 tests/fixtures/haus-1-kalender-2027.pdf "$out/golden/page"
 pdftoppm -png -r 144 "$out/haus-1-kalender-2027.pdf" "$out/current/page"
