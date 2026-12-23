@@ -18,6 +18,12 @@ services:
   app:
     <<: *devtools
     command: ['bun', 'run', 'start']
+    healthcheck:
+      test: curl -fsS -o /dev/null http://127.0.0.1:5173/haus-1-kalender/
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
     labels:
       - 'traefik.enable=true'
       - 'traefik.docker.network=traefik_network'
@@ -36,6 +42,12 @@ services:
     <<: *devtools
     profiles: ['preview']
     command: ['bun', 'run', 'preview', '--', '--port', '4173', '--strictPort']
+    healthcheck:
+      test: curl -fsS -o /dev/null http://127.0.0.1:4173/haus-1-kalender/
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
     labels:
       - 'traefik.enable=true'
       - 'traefik.docker.network=traefik_network'

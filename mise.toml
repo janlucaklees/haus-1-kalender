@@ -40,8 +40,8 @@ here=$(git rev-parse --show-toplevel)
 # checkout's settings and stops when there are none.
 if [ ! -f .env ]; then
   if [ "$main" = "$here" ]; then
-    cp .env.example .env
-    echo "Created .env from .env.example"
+    cp .example.env .env
+    echo "Created .env from .example.env"
   elif [ -f "$main/.env" ]; then
     cp "$main/.env" .env
     echo "Copied .env from the main checkout"
@@ -76,7 +76,7 @@ run = "docker compose run --rm -T tools bun install --frozen-lockfile"
 description = "Starts the development server with hot reloading, behind the machine's Traefik"
 depends = ["network:create", "devtools:build"]
 run = [
-  "docker compose up -d app",
+  "docker compose up -d --wait app",
   "echo \"http://${BRANCH_NAME}.${PROJECT_NAME}.localhost/haus-1-kalender/\"",
 ]
 
@@ -96,7 +96,7 @@ run = "docker compose run --rm -T tools bun run build"
 description = "Serves the production build from dist/ behind the machine's Traefik"
 depends = ["network:create", "build"]
 run = [
-  "docker compose --profile preview up -d preview",
+  "docker compose --profile preview up -d --wait preview",
   "echo \"http://preview.${BRANCH_NAME}.${PROJECT_NAME}.localhost/haus-1-kalender/\"",
 ]
 
