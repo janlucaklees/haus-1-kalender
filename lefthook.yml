@@ -34,6 +34,8 @@ commit-msg:
 pre-push:
   commands:
     tags:
+      # The refs being pushed arrive on stdin.
+      use_stdin: true
       run: |
         while read -r local_ref _ _ _; do
           case "$local_ref" in refs/tags/*) ;; *) continue ;; esac
