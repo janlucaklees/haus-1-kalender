@@ -1,6 +1,7 @@
 # The one entry point for working on this repository. The host needs only mise,
 # lefthook, reuse, Docker and Nix:
-# - Prettier comes from the Nix shell (flake.nix).
+# - The formatters and the linters that only read files come from the Nix shell
+#   (flake.nix), through scripts/format.sh and scripts/lint.sh.
 # - ESLint, tsc and Vite run code from node_modules, so they run in the Nix
 #   shell through scripts/isolated.sh, which shows them this checkout and
 #   nothing else of the machine.
@@ -123,16 +124,19 @@ docker compose run --rm -T tools bash scripts/print.sh \
 # ---------------------------------------------------------------- checks
 
 [tasks.format]
-description = "Formats the whole repository with Prettier"
-run = "nix develop -c prettier --ignore-unknown --write ."
+description = "Formats the files it is given, each with its language's formatter (the commit hook passes the staged ones)"
+run = "nix develop -c scripts/format.sh"
 
 [tasks."format:check"]
-description = "Checks that the whole repository is formatted"
-run = "nix develop -c prettier --check ."
+description = "Checks that every file in the repository is formatted"
+run = "nix develop -c scripts/format.sh --check"
 
 [tasks.lint]
-description = "Lints the code with ESLint"
-run = "nix develop -c scripts/isolated.sh node_modules/.bin/eslint ."
+description = "Lints every language: scripts/lint.sh for the tools that only read files, then ESLint, isolated"
+run = [
+  "nix develop -c scripts/lint.sh",
+  "nix develop -c scripts/isolated.sh node_modules/.bin/eslint .",
+]
 
 [tasks.typecheck]
 description = "Type-checks the code"
@@ -140,7 +144,7 @@ run = "nix develop -c scripts/isolated.sh node_modules/.bin/tsc --noEmit"
 
 [tasks.reuse]
 description = "Checks that every file carries its licence (REUSE)"
-run = "reuse lint"
+run = "nix develop -c reuse lint"
 
 [tasks.check]
 description = "The light checks a pull request runs: format, lint, type check, REUSE, build"

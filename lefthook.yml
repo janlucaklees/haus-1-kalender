@@ -7,7 +7,7 @@ pre-commit:
     1_format:
       glob: '*'
       stage_fixed: true
-      run: nix develop -c prettier --ignore-unknown --write {staged_files}
+      run: mise run format {staged_files}
     2_lint:
       run: mise run lint
     3_typecheck:

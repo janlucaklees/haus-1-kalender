@@ -8,10 +8,23 @@
     in
     {
       devShells.x86_64-linux.default = pkgs.mkShellNoCC {
-        packages = [
-          pkgs.bubblewrap
-          pkgs.nodejs_24
-          pkgs.prettier
+        packages = with pkgs; [
+          prettier
+          reuse
+          # The tools for each language: gwi/formatters-per-language.md
+          nixfmt
+          deadnix
+          actionlint
+          zizmor
+          yamllint
+          markdownlint-cli2
+          lychee
+          shellcheck
+          shfmt
+          hadolint
+          # Tools that run code (scripts/isolated.sh)
+          bubblewrap
+          nodejs_24
         ];
       };
     };

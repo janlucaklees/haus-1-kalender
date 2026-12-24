@@ -9,7 +9,8 @@ calendar. Live at <https://janlucaklees.github.io/haus-1-kalender/>.
 - `tests/pdf-check.sh`: the only test. It prints 2027 and compares it pixel by
   pixel with `tests/fixtures/haus-1-kalender-2027.pdf`. Replace that PDF only
   when the printed calendar is meant to change.
-- `flake.nix`: Prettier, Node and the isolation for ESLint, tsc and Vite
+- `flake.nix`: the formatters and linters (`scripts/format.sh`,
+  `scripts/lint.sh`), Node and the isolation for ESLint, tsc and Vite
   (`scripts/isolated.sh`). `devtools/Dockerfile`: what runs in a container
   (package installs, dev server, preview, the PDF prints and check).
 - `docs/superpowers/archive/`: past decisions, kept as written.

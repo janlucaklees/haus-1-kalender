@@ -22,8 +22,8 @@ merge; the verdicts move into the pull request's description.
 
 ## Fix now
 
-- [ ] F1 `flake.nix`: the template's tools for these languages.
-- [ ] F2 `scripts/format.sh` and `scripts/lint.sh` from the template, trimmed to these languages; `format`, `format:check` and `lint` in `mise.toml` and the hook call them.
-- [ ] F3 Format the whole repository with shfmt and nixfmt, in a commit of its own.
-- [ ] F4 `.editorconfig`, `.markdownlint-cli2.jsonc` and `.github/zizmor.yml` from the template.
-- [ ] F5 Fix every lint finding without changing what the app does; any that would change it are switched off on their line, with the reason.
+- [x] F1 `flake.nix`: the template's tools for these languages.
+- [x] F2 `scripts/format.sh` and `scripts/lint.sh` from the template, trimmed to these languages; `format`, `format:check` and `lint` in `mise.toml` and the hook call them.
+- [x] F3 Format the whole repository with shfmt and nixfmt, in a commit of its own.
+- [x] F4 `.editorconfig`, `.markdownlint-cli2.jsonc` and `.github/zizmor.yml` from the template.
+- [x] F5 Fix every lint finding without changing what the app does. One finding (SC2129 in `yearly-pdf.yml`), fixed; none had to be switched off.
