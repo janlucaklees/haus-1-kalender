@@ -1,6 +1,11 @@
-# The one entry point for working on this repository. Every tool runs in the
-# devtools image (devtools/Dockerfile); the host needs only mise, Docker,
-# lefthook and reuse.
+# The one entry point for working on this repository. The host needs only mise,
+# lefthook, reuse, Docker and Nix:
+# - Prettier comes from the Nix shell (flake.nix).
+# - ESLint, tsc and Vite run code from node_modules, so they run in the Nix
+#   shell through scripts/isolated.sh, which shows them this checkout and
+#   nothing else of the machine.
+# - Installing packages, the development server, the preview and the PDF
+#   prints run in the devtools image (devtools/Dockerfile).
 
 [env]
 _.file = ".env"
@@ -15,7 +20,7 @@ DEVTOOLS_IMAGE = "haus-1-kalender-devtools:{{ exec(command='cat \"$(git rev-pars
 [tasks.init]
 description = "Sets up this checkout from a fresh clone or a new worktree; safe to run again"
 depends = ["repo:init", "worktree:init"]
-run = "mise run deps"
+run = ["mise run tools", "mise run deps"]
 
 [tasks."repo:init"]
 description = "Once per repository: git hooks and the network shared with the machine's Traefik"
@@ -61,6 +66,10 @@ if [ -n "$branch" ]; then
 fi
 '''
 
+[tasks.tools]
+description = "Fetches the tools of the Nix shell (flake.nix) unless they are there already"
+run = "nix develop -c true"
+
 [tasks."devtools:build"]
 description = "Builds the devtools image unless this version of it exists already"
 run = "docker image inspect \"$DEVTOOLS_IMAGE\" >/dev/null 2>&1 || docker compose build app"
@@ -90,7 +99,8 @@ run = "docker compose logs -f app"
 
 [tasks.build]
 description = "Type-checks and builds the production site into dist/"
-run = "docker compose run --rm -T tools bun run build"
+depends = ["typecheck"]
+run = "nix develop -c scripts/isolated.sh node_modules/.bin/vite build"
 
 [tasks.preview]
 description = "Serves the production build from dist/ behind the machine's Traefik"
@@ -114,19 +124,19 @@ docker compose run --rm -T tools bash scripts/print.sh \
 
 [tasks.format]
 description = "Formats the whole repository with Prettier"
-run = "docker compose run --rm -T tools node_modules/.bin/prettier --write ."
+run = "nix develop -c prettier --ignore-unknown --write ."
 
 [tasks."format:check"]
 description = "Checks that the whole repository is formatted"
-run = "docker compose run --rm -T tools node_modules/.bin/prettier --check ."
+run = "nix develop -c prettier --check ."
 
 [tasks.lint]
 description = "Lints the code with ESLint"
-run = "docker compose run --rm -T tools node_modules/.bin/eslint ."
+run = "nix develop -c scripts/isolated.sh node_modules/.bin/eslint ."
 
 [tasks.typecheck]
 description = "Type-checks the code"
-run = "docker compose run --rm -T tools node_modules/.bin/tsc --noEmit"
+run = "nix develop -c scripts/isolated.sh node_modules/.bin/tsc --noEmit"
 
 [tasks.reuse]
 description = "Checks that every file carries its licence (REUSE)"

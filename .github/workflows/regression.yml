@@ -39,6 +39,9 @@ jobs:
           fi
       - if: steps.changed.outputs.run
         uses: actions/checkout@v7
+      # Node and the isolation come from flake.nix.
+      - if: steps.changed.outputs.run
+        uses: cachix/install-nix-action@v32
       - if: steps.changed.outputs.run
         uses: jdx/mise-action@v5
       - if: steps.changed.outputs.run

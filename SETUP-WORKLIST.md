@@ -33,14 +33,13 @@ move into the pull request's description.
 
 ## Fix now
 
-- [ ] F1 `flake.nix` with Node, Prettier and bubblewrap, plus `flake.lock`; `scripts/isolated.sh` from the template.
-- [ ] F2 `mise.toml`: format through `nix develop -c prettier`; lint, typecheck and build through `scripts/isolated.sh`; drop Prettier from `package.json`.
-- [ ] F3 `mise.toml` header and descriptions say where each tool runs.
-- [ ] F4 `lefthook.yml`: the format step uses the Nix Prettier.
-- [ ] F5 `docker-compose.yml`: `user:` stops with a message when called outside mise.
-- [ ] F6 `devtools/Dockerfile`: a `USER` that is not root.
-- [ ] F7 `README.md`: a "License" section naming ISC.
-- [ ] F8 Workflows: Nix on the runner in every job that runs these tasks.
-- [ ] F9 `CLAUDE.md`: where the tools run.
-- [ ] F10 Archived spec: a note that the standards replaced its PDF check on pull requests.
-- [ ] T-001 `docs/todos/T-001-tailwind.md`.
+- [x] F1 `flake.nix` with Node, Prettier and bubblewrap, plus `flake.lock`; `scripts/isolated.sh` from the template.
+- [x] F2 `mise.toml`: format through `nix develop -c prettier`; lint, typecheck and build through `scripts/isolated.sh`; drop Prettier from `package.json`.
+- [x] F3 `mise.toml` header and descriptions say where each tool runs.
+- [x] F4 `lefthook.yml`: the format step uses the Nix Prettier.
+- [x] F5 `docker-compose.yml`: `user:` stops with a message when called outside mise.
+- [x] F6 `devtools/Dockerfile`: a `USER` that is not root.
+- [x] F7 `README.md`: a "License" section naming ISC.
+- [x] F8 Workflows: Nix on the runner in every job that runs these tasks.
+- [x] F9 `CLAUDE.md`: where the tools run.
+- [x] T-001 `docs/todos/T-001-tailwind.md`.

@@ -7,7 +7,7 @@
 x-devtools: &devtools
   image: ${DEVTOOLS_IMAGE:?run tasks through mise}
   build: ./devtools
-  user: '${HOST_UID}:${HOST_GID}'
+  user: '${HOST_UID:?run tasks through mise}:${HOST_GID:?run tasks through mise}'
   working_dir: /repo
   volumes:
     - ./:/repo

@@ -13,3 +13,7 @@ The end result can be accessed here: [janlucaklees.github.io/haus-1-kalender](ht
 - [Next year's PDF](https://janlucaklees.github.io/haus-1-kalender/haus-1-kalender-naechstes-jahr.pdf)
 
 Earlier years are kept as [releases](https://github.com/janlucaklees/haus-1-kalender/releases).
+
+## License
+
+ISC, see [LICENSES/ISC.txt](LICENSES/ISC.txt).

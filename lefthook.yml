@@ -1,12 +1,13 @@
-# Runs in every checkout at once without trouble: each step is a throwaway
-# container of this checkout's compose project.
+# Runs in every checkout at once without trouble: each step works on this
+# checkout only, in the Nix shell or a throwaway container of its own compose
+# project.
 pre-commit:
   piped: true
   commands:
     1_format:
       glob: '*'
       stage_fixed: true
-      run: mise exec -- docker compose run --rm -T tools node_modules/.bin/prettier --ignore-unknown --write {staged_files}
+      run: nix develop -c prettier --ignore-unknown --write {staged_files}
     2_lint:
       run: mise run lint
     3_typecheck:

@@ -30,6 +30,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      # Prettier, Node and the isolation come from flake.nix.
+      - uses: cachix/install-nix-action@v32
       - uses: jdx/mise-action@v5
       - run: mise run worktree:init
       - run: mise run deps
@@ -45,6 +47,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      # Prettier, Node and the isolation come from flake.nix.
+      - uses: cachix/install-nix-action@v32
       - uses: jdx/mise-action@v5
       - run: mise run worktree:init
       - run: mise run deps
