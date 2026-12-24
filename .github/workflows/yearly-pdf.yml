@@ -43,9 +43,11 @@ jobs:
               ;;
           esac
 
-          echo "current_year=$current_year" >> "$GITHUB_OUTPUT"
-          echo "pdf_year=$pdf_year" >> "$GITHUB_OUTPUT"
-          echo "pdf_path=pdfs/haus-1-kalender-$pdf_year.pdf" >> "$GITHUB_OUTPUT"
+          {
+            echo "current_year=$current_year"
+            echo "pdf_year=$pdf_year"
+            echo "pdf_path=pdfs/haus-1-kalender-$pdf_year.pdf"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Render PDF
         env:
