@@ -18,8 +18,9 @@ calendar. Live at <https://janlucaklees.github.io/haus-1-kalender/>.
 ## Running and checking
 
 Everything goes through `mise run <task>`; `mise tasks` lists them. After a
-clone or a new worktree, `mise run init`. `mise run start` prints this
-checkout's address; the base path is `/haus-1-kalender/` (`vite.config.ts`).
+clone or a new worktree, `mise trust` and then `mise run init`. `mise run start`
+prints this checkout's address; the base path is `/haus-1-kalender/`
+(`vite.config.ts`).
 
 Check print changes in Chrome's print preview: Chrome is the target.
 

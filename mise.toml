@@ -36,36 +36,8 @@ description = "Creates the network shared with the machine's Traefik if it is mi
 run = "docker network inspect traefik_network >/dev/null 2>&1 || docker network create traefik_network >/dev/null"
 
 [tasks."worktree:init"]
-description = "Once per checkout: its .env, with the checkout's branch in BRANCH_NAME"
-run = '''
-set -eu
-main=$(git worktree list --porcelain | awk '/^worktree /{print substr($0, 10); exit}')
-here=$(git rev-parse --show-toplevel)
-
-# The main checkout starts from the example; a worktree takes the main
-# checkout's settings and stops when there are none.
-if [ ! -f .env ]; then
-  if [ "$main" = "$here" ]; then
-    cp .example.env .env
-    echo "Created .env from .example.env"
-  elif [ -f "$main/.env" ]; then
-    cp "$main/.env" .env
-    echo "Copied .env from the main checkout"
-  else
-    echo "error: $main/.env is missing. Run 'mise run init' in the main checkout first." >&2
-    exit 1
-  fi
-fi
-
-# The branch without its prefix, as a name a hostname can carry. A detached
-# checkout (CI) keeps the name it has.
-branch=$(git branch --show-current)
-if [ -n "$branch" ]; then
-  slug=$(printf '%s' "${branch##*/}" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//' | cut -c1-40)
-  sed -i "s/^BRANCH_NAME=.*/BRANCH_NAME=${slug}/" .env
-  echo "BRANCH_NAME=${slug}"
-fi
-'''
+description = "Once per checkout: its .env, with the checkout's name in BRANCH_NAME (BRANCH_NAME_OVERRIDE=<name> for a second clone on the same branch)"
+run = "bash scripts/worktree-init.sh"
 
 [tasks.tools]
 description = "Fetches the tools of the Nix shell (flake.nix) unless they are there already"

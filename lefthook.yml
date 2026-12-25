@@ -33,24 +33,10 @@ commit-msg:
         fi
 
 pre-push:
-  commands:
-    tags:
-      # The refs being pushed arrive on stdin.
+  scripts:
+    # A script, not a command: lefthook skips a command with "no matching
+    # push files" when the branch is already pushed, the usual case when a
+    # tag is pushed. The refs being pushed arrive on stdin.
+    'check-pushed-tags.sh':
+      runner: bash
       use_stdin: true
-      run: |
-        while read -r local_ref _ _ _; do
-          case "$local_ref" in refs/tags/*) ;; *) continue ;; esac
-          tag=${local_ref#refs/tags/}
-          if ! printf '%s\n' "$tag" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
-            echo "Refused tag '$tag': it must be a version, vMAJOR.MINOR.PATCH." >&2
-            exit 1
-          fi
-          if [ "$(git for-each-ref "$local_ref" --format='%(objecttype)')" != tag ]; then
-            echo "Refused tag '$tag': it must be annotated." >&2
-            exit 1
-          fi
-          if [ -z "$(git for-each-ref "$local_ref" --format='%(contents)')" ]; then
-            echo "Refused tag '$tag': it needs a message." >&2
-            exit 1
-          fi
-        done

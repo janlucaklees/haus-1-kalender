@@ -7,6 +7,10 @@ So far, this Calendar was created by hand on a computer, which was very tedious 
 In this small project I automated the generation of the community calendar with the tools I am used to work with.
 The end result can be accessed here: [janlucaklees.github.io/haus-1-kalender](https://janlucaklees.github.io/haus-1-kalender/)
 
+## Working on it
+
+After cloning, run `mise trust` and `mise run init`; `mise tasks` lists everything else.
+
 ## Direct PDF Download
 
 - [This year's PDF](https://janlucaklees.github.io/haus-1-kalender/haus-1-kalender-dieses-jahr.pdf)
