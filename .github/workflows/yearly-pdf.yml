@@ -1,9 +1,10 @@
 name: Yearly PDF
 
-# Prints next year from the live site into a release named after the year, as an
-# archive. It never writes to master. Its tag is a year, not a version: see
-# docs/deviations.md. A tag set with the workflow's own token starts no other
-# workflow, so tag.yml does not see it.
+# Builds the site from stable, prints next year with it and keeps the PDF in a
+# release named after the year, as an archive. By hand it does the same for any
+# year. It never writes to master, and fails while there is no stable. Its tag is
+# a year, not a version: see docs/deviations.md. A tag set with the workflow's
+# own token starts no other workflow, so tag.yml does not see it.
 
 on:
   schedule:
@@ -18,13 +19,20 @@ on:
 permissions:
   contents: write
 
+env:
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+
 jobs:
   yearly-pdf:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          ref: stable
+      - uses: cachix/install-nix-action@v32
+      - uses: jdx/mise-action@v5
 
       - name: Select years
         id: years
@@ -51,21 +59,10 @@ jobs:
             echo "pdf_path=pdfs/haus-1-kalender-$pdf_year.pdf"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Render PDF
+      - name: Print the year
         env:
-          PDF_PATH: ${{ steps.years.outputs.pdf_path }}
           PDF_YEAR: ${{ steps.years.outputs.pdf_year }}
-        run: |
-          mkdir -p "$(dirname "$PDF_PATH")"
-          google-chrome \
-            --headless \
-            --disable-gpu \
-            --no-sandbox \
-            --run-all-compositor-stages-before-draw \
-            --virtual-time-budget=5000 \
-            --no-pdf-header-footer \
-            --print-to-pdf="$PDF_PATH" \
-            "https://janlucaklees.github.io/haus-1-kalender/?year=$PDF_YEAR"
+        run: mise run pdf "$PDF_YEAR"
 
       - name: Publish release asset
         env:
@@ -79,6 +76,7 @@ jobs:
             gh release upload "$PDF_YEAR" "$PDF_PATH" --clobber
           else
             gh release create "$PDF_YEAR" "$PDF_PATH" \
+              --target "$(git rev-parse HEAD)" \
               --title "$PDF_YEAR" \
               --notes "Haus 1 Kalender $PDF_YEAR"
           fi

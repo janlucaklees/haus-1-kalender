@@ -136,6 +136,12 @@ description = "Print this year and next year into dist/, under the fixed names t
 depends = ["build"]
 run = "mise run print:run bun scripts/print-site-pdfs.ts"
 
+[tasks.pdf]
+description = "Print one year into pdfs/, for the release named after it"
+depends = ["build"]
+usage = 'arg "<year>"'
+run = 'mise run print:run bun scripts/print-year-pdf.ts "$usage_year"'
+
 [tasks."print:run"]
 hide = true
 description = "Run a command in a container of its own that has the browser"

@@ -23,8 +23,8 @@ backend.
 - Texts belong in `src/locales/de-DE.json`.
 - `.github/workflows/pages.yml` prints this year and next year into the site, at
   the two fixed addresses the README links to, and runs again on 1 January.
-- `.github/workflows/yearly-pdf.yml` prints next year from the live site on
-  1 January and keeps it in a release named after the year.
+- `.github/workflows/yearly-pdf.yml` prints next year from `stable` on 1 January
+  and keeps it in a release named after the year; by hand it takes any year.
 - Packages are updated once a year, on 28 December, by a scheduled Claude task
   in the cloud, in one pull request. Its prompt relies on `bun run build`, on
   `.github/workflows/ci.yml` with its jobs `checks`, `smoke`, `promote` and
