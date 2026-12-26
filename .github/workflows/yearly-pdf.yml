@@ -79,7 +79,6 @@ jobs:
             gh release upload "$PDF_YEAR" "$PDF_PATH" --clobber
           else
             gh release create "$PDF_YEAR" "$PDF_PATH" \
-              --target stable \
               --title "$PDF_YEAR" \
               --notes "Haus 1 Kalender $PDF_YEAR"
           fi
