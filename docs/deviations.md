@@ -8,4 +8,4 @@ pushes a tag by hand, a year neither.
 Reason: the project ships one calendar per year, and people look for the PDF by
 its year; a version number says nothing about it.
 Ends: permanent
-Approved: open
+Approved: 2026-12-26
