@@ -155,12 +155,12 @@ blockquote:before,
 blockquote:after,
 q:before,
 q:after {
-	content: "";
+	content: '';
 }
 
 blockquote,
 q {
-	quotes: "" "";
+	quotes: '' '';
 }
 
 a {
@@ -192,7 +192,7 @@ a img {
 
 pre {
 	background: #eee;
-	font-family: "Courier 10 Pitch", Courier, monospace;
+	font-family: 'Courier 10 Pitch', Courier, monospace;
 	font-size: 1.5rem;
 	line-height: 1.6;
 	margin-bottom: 2.4rem;
@@ -205,7 +205,12 @@ code,
 kbd,
 tt,
 var {
-	font: 1.5rem Monaco, Consolas, "Andale Mono", "DejaVu Sans Mono", monospace;
+	font:
+		1.5rem Monaco,
+		Consolas,
+		'Andale Mono',
+		'DejaVu Sans Mono',
+		monospace;
 }
 
 abbr,
@@ -234,7 +239,7 @@ sup {
 }
 
 sub {
-	top: .5ex;
+	top: 0.5ex;
 }
 
 small {
@@ -280,9 +285,9 @@ textarea {
 }
 
 button,
-input[type="button"],
-input[type="reset"],
-input[type="submit"] {
+input[type='button'],
+input[type='reset'],
+input[type='submit'] {
 	cursor: pointer;
 	/* Improves usability and consistency of cursor style between image-type 'input' and others */
 	-webkit-appearance: button;
@@ -290,7 +295,7 @@ input[type="submit"] {
 	line-height: normal !important;
 }
 
-input[type="search"] {
+input[type='search'] {
 	-webkit-appearance: textfield;
 	/* Addresses appearance set to searchfield in S5, Chrome */
 	-webkit-box-sizing: content-box;
@@ -299,7 +304,7 @@ input[type="search"] {
 	box-sizing: content-box;
 }
 
-input[type="search"]::-webkit-search-decoration {
+input[type='search']::-webkit-search-decoration {
 	/* Corrects inner padding displayed oddly in S5, Chrome on OSX */
 	-webkit-appearance: none;
 }

@@ -1,0 +1,66 @@
+name: CI
+
+# What happens to a commit on master: it is checked, stable moves to it, and
+# the site is built from stable and deployed. The yearly package update (see
+# CLAUDE.md) knows this file and its jobs by name.
+on:
+  push:
+    branches: [master]
+
+# Runs queue and are never cancelled, or stable would stay behind.
+concurrency:
+  group: ci-master
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+      - uses: jdx/mise-action@v5
+      - run: mise run check
+
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - run: mise run test:smoke
+      - name: Upload the PDF difference
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pdf-regression-diff
+          path: tests/output
+          if-no-files-found: ignore
+
+  promote:
+    needs: [checks, smoke]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: git push origin HEAD:refs/heads/stable
+
+  # Called from here rather than started by the push to stable: a push made
+  # with the workflow's own token starts no other workflow, and the Pages
+  # environment accepts deployments from runs on master only.
+  pages:
+    needs: promote
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

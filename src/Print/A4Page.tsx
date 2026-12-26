@@ -4,7 +4,6 @@ import classNames from 'classnames';
 import browser from '../browser';
 import classes from './A4Page.module.css';
 
-
 export const pageDimensions = {
 	width: 210,
 	height: 297,
@@ -28,7 +27,7 @@ function A4Page({
 	children,
 }: A4PageProps) {
 	const pageStyles = {
-		[ classes.firefoxPage ]: browser.name === 'firefox',
+		[classes.firefoxPage]: browser.name === 'firefox',
 	};
 
 	const cssVariables = {
@@ -37,9 +36,10 @@ function A4Page({
 
 	return (
 		<div
-			className={ classNames( classes.page, pageStyles, className ) }
-			style={ cssVariables }>
-			{ children }
+			className={classNames(classes.page, pageStyles, className)}
+			style={cssVariables}
+		>
+			{children}
 		</div>
 	);
 }

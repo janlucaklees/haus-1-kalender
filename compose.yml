@@ -1,0 +1,18 @@
+name: ${PROJECT}-${BRANCH}
+
+services:
+  app:
+    build: { context: ., target: dev }
+    user: '${HOST_UID}:${HOST_GID}'
+    volumes: ['.:/app']
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik_network
+      - traefik.http.routers.${PROJECT}-${BRANCH}.rule=Host(`${BRANCH}.${PROJECT}.localhost`)
+      - traefik.http.routers.${PROJECT}-${BRANCH}.entrypoints=web
+      - traefik.http.services.${PROJECT}-${BRANCH}.loadbalancer.server.port=5173
+    networks: [traefik_network]
+
+networks:
+  traefik_network:
+    external: true

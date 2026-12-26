@@ -89,3 +89,6 @@ dist/
 
 # Test output
 tests/output/
+
+# Printed years, kept in the GitHub releases
+pdfs/

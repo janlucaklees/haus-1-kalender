@@ -1,0 +1,19 @@
+# One formatter per language. `mise run format` runs them.
+excludes = ["LICENSES/*", "CHANGELOG.md", "bun.lock", "flake.lock", ".release-please-manifest.json", "docs/superpowers/archive/*", "tests/fixtures/*"]
+
+[formatter.prettier]
+command = "prettier"
+options = ["--write", "--log-level", "warn"]
+includes = [
+	"*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,svelte,vue}",
+	"*.{json,jsonc,css,scss,html,md,yml,yaml}",
+]
+
+[formatter.shfmt]
+command = "shfmt"
+options = ["-w"]
+includes = ["*.sh"]
+
+[formatter.nixfmt]
+command = "nixfmt"
+includes = ["*.nix"]

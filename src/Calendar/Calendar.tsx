@@ -9,17 +9,11 @@ type CalendarProps = {
 };
 
 function Calendar({ year = getYear(new Date()) }: CalendarProps) {
-
 	return (
-		<div className={ classes.calendar }>
-
-			{ range(12).map( month => (
-				<Month
-					key={ 'month_' + month }
-					year={ year }
-					month={ month } />
-			) ) }
-
+		<div className={classes.calendar}>
+			{range(12).map((month) => (
+				<Month key={'month_' + month} year={year} month={month} />
+			))}
 		</div>
 	);
 }

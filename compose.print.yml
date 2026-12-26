@@ -1,0 +1,7 @@
+# The browser that prints the calendar: for the tests and for the two PDFs on
+# the site. Every run gets a container of its own, thrown away afterwards.
+services:
+  print:
+    build: { context: ., target: print }
+    user: '${HOST_UID}:${HOST_GID}'
+    volumes: ['.:/app']

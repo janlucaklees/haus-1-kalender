@@ -14,33 +14,33 @@ const currentYear = getYear(new Date());
 function getInitialYear() {
 	const yearParam = new URLSearchParams(window.location.search).get('year');
 
-	if(yearParam === null) {
+	if (yearParam === null) {
 		return currentYear;
 	}
 
-	if(!/^\d{4}$/.test(yearParam)) {
-		throw new Error( 'Invalid year `' + yearParam + '` supplied.' );
+	if (!/^\d{4}$/.test(yearParam)) {
+		throw new Error('Invalid year `' + yearParam + '` supplied.');
 	}
 
-	return parseInt( yearParam, 10 );
+	return parseInt(yearParam, 10);
 }
 
 WebFont.load({
 	google: {
 		families: ['Buenard', 'Noto Sans', 'Noto Serif'],
-	}
+	},
 });
 
 function App() {
 	const { t } = useTranslation();
 
-	const [ year, setYear ] = useState( getInitialYear );
+	const [year, setYear] = useState(getInitialYear);
 
 	const handleYearChange = useCallback((nextYearStr: string) => {
-		const nextYear = parseInt( nextYearStr, 10 );
+		const nextYear = parseInt(nextYearStr, 10);
 
-		if(isNaN(nextYear)) {
-			throw new Error( 'Invalid year `' + nextYear + '` supplied.' );
+		if (isNaN(nextYear)) {
+			throw new Error('Invalid year `' + nextYear + '` supplied.');
 		}
 
 		setYear(nextYear);
@@ -48,26 +48,20 @@ function App() {
 	}, []);
 
 	useEffect(() => {
-		document.title = t( 'document.title', { year } );
-	}, [ t, year ]);
+		document.title = t('document.title', { year });
+	}, [t, year]);
 
 	return (
-		<div className={ classes.container }>
+		<div className={classes.container}>
+			<div className={classes.header}>
+				<h1 className={classes.heading}>{t('page.title')}</h1>
 
-			<div className={ classes.header }>
-
-				<h1 className={ classes.heading }>
-					{ t('page.title') }
-				</h1>
-
-				<Controls year={ year } onYearChange={ handleYearChange }/>
-
+				<Controls year={year} onYearChange={handleYearChange} />
 			</div>
 
-			{ browser.name !== 'chrome' && ( <NoChromeWarning /> ) }
+			{browser.name !== 'chrome' && <NoChromeWarning />}
 
-			<Calendar year={ year } />
-
+			<Calendar year={year} />
 		</div>
 	);
 }
