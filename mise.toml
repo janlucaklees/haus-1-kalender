@@ -1,135 +1,147 @@
-# The one entry point for working on this repository. The host needs only mise,
-# lefthook, reuse, Docker and Nix:
-# - The formatters and the linters that only read files come from the Nix shell
-#   (flake.nix), through scripts/format.sh and scripts/lint.sh.
-# - ESLint, tsc and Vite run code from node_modules, so they run in the Nix
-#   shell through scripts/isolated.sh, which shows them this checkout and
-#   nothing else of the machine.
-# - Installing packages, the development server, the preview and the PDF
-#   prints run in the devtools image (devtools/Dockerfile).
+[vars]
+nix = "nix develop --quiet --no-warn-dirty -c"
 
 [env]
-_.file = ".env"
+PROJECT = "haus-1-kalender"
+# The branch as a host name: feat/new-login becomes feat-new-login.
+BRANCH = "{{ exec(command='(git branch --show-current | grep . || echo detached) | tr A-Z a-z | sed -E \"s/[^a-z0-9]+/-/g; s/^-+//\" | cut -c1-40 | sed -E \"s/-+$//\"') }}"
 HOST_UID = "{{ exec(command='id -u') }}"
 HOST_GID = "{{ exec(command='id -g') }}"
-# Named after the image's contents, so that checkouts on different versions of
-# it never replace each other's image.
-DEVTOOLS_IMAGE = "haus-1-kalender-devtools:{{ exec(command='cat \"$(git rev-parse --show-toplevel)\"/devtools/* | sha256sum | cut -c1-12') }}"
-
-# ---------------------------------------------------------------- set-up
 
 [tasks.init]
-description = "Sets up this checkout from a fresh clone or a new worktree; safe to run again"
-depends = ["repo:init", "worktree:init"]
-run = ["mise run tools", "mise run deps"]
+description = "Make a fresh clone or worktree ready to work"
+depends = ["hooks", "deps"]
 
-[tasks."repo:init"]
-description = "Once per repository: git hooks and the network shared with the machine's Traefik"
-depends = ["hooks:install", "network:create"]
-
-[tasks."hooks:install"]
-description = "Installs the git hooks"
-run = "lefthook install"
-
-[tasks."network:create"]
-description = "Creates the network shared with the machine's Traefik if it is missing"
-run = "docker network inspect traefik_network >/dev/null 2>&1 || docker network create traefik_network >/dev/null"
-
-[tasks."worktree:init"]
-description = "Once per checkout: its .env, with the checkout's name in BRANCH_NAME (BRANCH_NAME_OVERRIDE=<name> for a second clone on the same branch)"
-run = "bash scripts/worktree-init.sh"
-
-[tasks.tools]
-description = "Fetches the tools of the Nix shell (flake.nix) unless they are there already"
-run = "nix develop -c true"
-
-[tasks."devtools:build"]
-description = "Builds the devtools image unless this version of it exists already"
-run = "docker image inspect \"$DEVTOOLS_IMAGE\" >/dev/null 2>&1 || docker compose build app"
+[tasks.hooks]
+description = "Install the commit hooks"
+run = "lefthook install --reset-hooks-path"
 
 [tasks.deps]
-description = "Installs the packages from bun.lock into node_modules"
-depends = ["devtools:build"]
-run = "docker compose run --rm -T tools bun install --frozen-lockfile"
+description = "Install the packages"
+depends = ["network"]
+sources = ["package.json", "bun.lock"]
+outputs = ["node_modules/.installed"]
+run = [
+	"docker compose run --rm -T --build app bun install --frozen-lockfile",
+	"touch node_modules/.installed",
+]
 
-# ---------------------------------------------------------------- running
+[tasks.network]
+description = "Create the network of the machine's Traefik where it is missing (CI)"
+run = "docker network inspect traefik_network >/dev/null 2>&1 || docker network create traefik_network"
+
+# --- Run -------------------------------------------------------------------
 
 [tasks.start]
-description = "Starts the development server with hot reloading, behind the machine's Traefik"
-depends = ["network:create", "devtools:build"]
+description = "Start the project and print its address"
+depends = ["deps"]
 run = [
-  "docker compose up -d --wait app",
-  "echo \"http://${BRANCH_NAME}.${PROJECT_NAME}.localhost/haus-1-kalender/\"",
+	"docker compose up -d --build --wait",
+	"curl -fsS -o /dev/null --retry 20 --retry-delay 1 --retry-all-errors http://$BRANCH.$PROJECT.localhost/haus-1-kalender/ 2>/dev/null",
+	"echo http://$BRANCH.$PROJECT.localhost/haus-1-kalender/",
 ]
 
 [tasks.stop]
-description = "Stops this checkout's development server and preview"
-run = "docker compose --profile preview down"
+description = "Stop the project"
+run = "docker compose stop"
 
 [tasks.logs]
-description = "Follows the development server's log"
-run = "docker compose logs -f app"
+description = "Follow the logs"
+run = "docker compose logs -f"
 
-[tasks.build]
-description = "Type-checks and builds the production site into dist/"
-depends = ["typecheck"]
-run = "nix develop -c scripts/isolated.sh node_modules/.bin/vite build"
+[tasks.remove]
+description = "Remove the containers of this checkout"
+run = "docker compose down --rmi local"
 
-[tasks.preview]
-description = "Serves the production build from dist/ behind the machine's Traefik"
-depends = ["network:create", "build"]
-run = [
-  "docker compose --profile preview up -d --wait preview",
-  "echo \"http://preview.${BRANCH_NAME}.${PROJECT_NAME}.localhost/haus-1-kalender/\"",
-]
-
-[tasks.pdfs]
-description = "Prints this year and next year into dist/, under the fixed names the README links to"
-depends = ["build"]
-run = '''
-year=$(TZ=Europe/Berlin date +%Y)
-docker compose run --rm -T tools bash scripts/print.sh \
-  "${year}=dist/haus-1-kalender-dieses-jahr.pdf" \
-  "$((year + 1))=dist/haus-1-kalender-naechstes-jahr.pdf"
-'''
-
-# ---------------------------------------------------------------- checks
-
-[tasks.format]
-description = "Formats the files it is given, each with its language's formatter (the commit hook passes the staged ones)"
-run = "nix develop -c scripts/format.sh"
-
-[tasks."format:check"]
-description = "Checks that every file in the repository is formatted"
-run = "nix develop -c scripts/format.sh --check"
-
-[tasks.lint]
-description = "Lints every language: scripts/lint.sh for the tools that only read files, then ESLint, isolated"
-run = [
-  "nix develop -c scripts/lint.sh",
-  "nix develop -c scripts/isolated.sh node_modules/.bin/eslint .",
-]
-
-[tasks.typecheck]
-description = "Type-checks the code"
-run = "nix develop -c scripts/isolated.sh node_modules/.bin/tsc --noEmit"
-
-[tasks.reuse]
-description = "Checks that every file carries its licence (REUSE)"
-run = "nix develop -c reuse lint"
+# --- Check -----------------------------------------------------------------
 
 [tasks.check]
-description = "The light checks a pull request runs: format, lint, type check, REUSE, build"
-depends = ["format:check", "lint", "typecheck", "reuse", "build"]
+description = "Everything a pull request has to pass"
+run = [
+	{ task = "format:check" },
+	{ task = "lint" },
+	{ task = "typecheck" },
+	{ task = "reuse" },
+	{ task = "build" },
+]
 
-# ---------------------------------------------------------------- tests
+[tasks.format]
+description = "Format everything, or only the given files"
+run = "{{vars.nix}} treefmt --quiet --no-cache"
+
+[tasks."format:check"]
+description = "Fail when a file is not formatted"
+run = "{{vars.nix}} treefmt --ci"
+
+[tasks.lint]
+description = "Run every linter"
+# One after the other: Nix shells that start at the same time block each other.
+run = "mise run --jobs 1 'lint:*'"
+
+[tasks."lint:code"]
+depends = ["deps"]
+run = "{{vars.nix}} bun --bun eslint --max-warnings 0 ."
+
+[tasks."lint:shell"]
+run = "git ls-files -z '*.sh' | xargs -0r {{vars.nix}} shellcheck"
+
+[tasks."lint:yaml"]
+run = "git ls-files -z '*.yml' '*.yaml' | xargs -0r {{vars.nix}} yamllint --strict"
+
+[tasks."lint:markdown"]
+run = [
+	"git ls-files -z '*.md' ':!CHANGELOG.md' | xargs -0r {{vars.nix}} markdownlint-cli2 --no-globs",
+	"git ls-files -z '*.md' ':!CHANGELOG.md' | xargs -0r {{vars.nix}} lychee --offline --include-fragments --no-progress --quiet",
+]
+
+[tasks."lint:docker"]
+run = "git ls-files -z '*Dockerfile*' | xargs -0r {{vars.nix}} hadolint --failure-threshold warning --ignore DL3008 --ignore DL3018"
+
+[tasks."lint:workflows"]
+run = ["{{vars.nix}} actionlint", "{{vars.nix}} zizmor --offline --quiet --min-severity medium .github/workflows"]
+
+[tasks."lint:nix"]
+run = "{{vars.nix}} deadnix --fail --no-lambda-pattern-names flake.nix"
+
+[tasks.typecheck]
+description = "Check the types"
+depends = ["deps"]
+run = "{{vars.nix}} bun --bun tsc"
+
+[tasks.build]
+description = "Build the site into dist/"
+depends = ["deps"]
+run = "{{vars.nix}} bun run build"
+
+[tasks.reuse]
+description = "Check that every file has a licence"
+run = "{{vars.nix}} reuse lint --quiet || {{vars.nix}} reuse lint"
+
+# --- Test ------------------------------------------------------------------
 
 [tasks."test:smoke"]
-description = "Prints the 2027 calendar and compares it with the reference PDF (every commit, and before stable moves)"
-depends = ["build"]
-run = "docker compose run --rm -T tools bash tests/pdf-check.sh"
+description = "The 2027 calendar must print like the reference PDF: on every commit and before stable moves"
+depends = ["deps"]
+run = "mise run print:run bun test ./tests/smoke"
 
 [tasks."test:regression"]
-description = "The full suite, every night: today the same PDF comparison, the project's only test"
+description = "Every test: at night"
+depends = ["deps"]
+run = "mise run print:run bun test ./tests"
+
+# --- Print -----------------------------------------------------------------
+
+[tasks.pdfs]
+description = "Print this year and next year into dist/, under the fixed names the README links to"
 depends = ["build"]
-run = "docker compose run --rm -T tools bash tests/pdf-check.sh"
+run = "mise run print:run bun scripts/print-site-pdfs.ts"
+
+[tasks."print:run"]
+hide = true
+description = "Run a command in a container of its own that has the browser"
+run = '''
+#!/usr/bin/env bash
+stack="$PROJECT-print-$$"
+trap 'docker compose -p "$stack" -f compose.print.yml down --rmi local --remove-orphans >/dev/null 2>&1' EXIT
+docker compose --progress quiet -p "$stack" -f compose.print.yml run --build --rm -T print "$@"
+'''

@@ -39,15 +39,8 @@ jobs:
           fi
       - if: steps.changed.outputs.run
         uses: actions/checkout@v7
-      # Node and the isolation come from flake.nix.
-      - if: steps.changed.outputs.run
-        uses: cachix/install-nix-action@v32
       - if: steps.changed.outputs.run
         uses: jdx/mise-action@v5
-      - if: steps.changed.outputs.run
-        run: mise run worktree:init
-      - if: steps.changed.outputs.run
-        run: mise run deps
       - if: steps.changed.outputs.run
         run: mise run test:regression
       - name: Upload the PDF difference
@@ -56,3 +49,4 @@ jobs:
         with:
           name: pdf-regression-diff
           path: tests/output
+          if-no-files-found: ignore

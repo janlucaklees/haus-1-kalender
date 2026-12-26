@@ -9,7 +9,11 @@ The end result can be accessed here: [janlucaklees.github.io/haus-1-kalender](ht
 
 ## Working on it
 
-After cloning, run `mise trust` and `mise run init`; `mise tasks` lists everything else.
+```bash
+mise trust && mise run init && mise run start
+```
+
+`mise tasks` lists everything else.
 
 ## Direct PDF Download
 

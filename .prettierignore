@@ -1,7 +1,0 @@
-bun.lock
-dist/
-LICENSES/
-tests/fixtures/
-tests/output/
-# A record of a past decision, kept as it was written.
-docs/superpowers/archive/

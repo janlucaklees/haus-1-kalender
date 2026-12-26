@@ -1,5 +1,10 @@
 name: Yearly PDF
 
+# Prints next year from the live site into a release named after the year, as an
+# archive. It never writes to master. Its tag is a year, not a version: see
+# docs/deviations.md. A tag set with the workflow's own token starts no other
+# workflow, so tag.yml does not see it.
+
 on:
   schedule:
     - cron: '0 0 1 1 *'
@@ -18,10 +23,8 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout main
+      - name: Checkout
         uses: actions/checkout@v7
-        with:
-          ref: ${{ github.ref_name }}
 
       - name: Select years
         id: years
@@ -44,7 +47,6 @@ jobs:
           esac
 
           {
-            echo "current_year=$current_year"
             echo "pdf_year=$pdf_year"
             echo "pdf_path=pdfs/haus-1-kalender-$pdf_year.pdf"
           } >> "$GITHUB_OUTPUT"
@@ -77,6 +79,7 @@ jobs:
             gh release upload "$PDF_YEAR" "$PDF_PATH" --clobber
           else
             gh release create "$PDF_YEAR" "$PDF_PATH" \
+              --target stable \
               --title "$PDF_YEAR" \
               --notes "Haus 1 Kalender $PDF_YEAR"
           fi
