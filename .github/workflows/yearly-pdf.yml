@@ -17,7 +17,7 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
@@ -26,11 +26,14 @@ jobs:
   yearly-pdf:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write # creates the release
 
     steps:
       - uses: actions/checkout@v7
         with:
           ref: stable
+          persist-credentials: false
       - uses: cachix/install-nix-action@v32
       - uses: jdx/mise-action@v5
 

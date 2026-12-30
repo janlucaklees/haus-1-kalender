@@ -98,7 +98,7 @@ run = [
 run = "git ls-files -z '*Dockerfile*' | xargs -0r {{vars.nix}} hadolint --failure-threshold warning --ignore DL3008 --ignore DL3018"
 
 [tasks."lint:workflows"]
-run = ["{{vars.nix}} actionlint", "{{vars.nix}} zizmor --offline --quiet --min-severity medium .github/workflows"]
+run = ["{{vars.nix}} actionlint", "{{vars.nix}} zizmor --offline --quiet --min-severity low .github/workflows"]
 
 [tasks."lint:nix"]
 run = "{{vars.nix}} deadnix --fail --no-lambda-pattern-names flake.nix"
