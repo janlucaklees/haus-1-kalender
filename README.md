@@ -22,6 +22,7 @@ Every year's calendar, printed and ready. A workflow writes this list from the
 
 <!-- downloads:start -->
 
+- [2028 (PDF)](https://github.com/janlucaklees/haus-1-kalender/releases/download/v2028.0.0/haus-1-kalender-2028.pdf)
 - [2027 (PDF)](https://github.com/janlucaklees/haus-1-kalender/releases/download/2027/haus-1-kalender-2027.pdf)
 - [2026 (PDF)](https://github.com/janlucaklees/haus-1-kalender/releases/download/2026/haus-1-kalender-2026.pdf)
 
