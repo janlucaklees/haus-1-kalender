@@ -1,4 +1,34 @@
-.container {
-	text-align: center;
-	font-size: 6rem;
+.years {
+	display: inline-flex;
+	border: 0.3rem solid #c9d3f0;
+	border-radius: 2rem;
+	overflow: hidden;
+}
+
+.year {
+	font: inherit;
+	color: #fff;
+	background: none;
+	border: none;
+	padding: 1.5rem 4rem;
+	cursor: pointer;
+}
+
+.year + .year {
+	border-left: 0.3rem solid #c9d3f0;
+}
+
+.year:hover {
+	background-color: #2f3c66;
+}
+
+.year[aria-pressed='true'] {
+	background-color: #fff;
+	color: #1f2a4d;
+	font-weight: 500;
+}
+
+.year:focus-visible {
+	outline: 0.6rem solid #8fb3ff;
+	outline-offset: -0.6rem;
 }

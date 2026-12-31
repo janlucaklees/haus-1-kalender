@@ -4,10 +4,11 @@ import WebFont from 'webfontloader';
 import { getYear } from 'date-fns';
 
 import Controls from './Controls';
-import Downloads from './Downloads';
+import Downloads, { OlderDownloads } from './Downloads';
 import Calendar from './Calendar/Calendar';
 import browser from './browser';
 import NoChromeWarning from './NoChromeWarning';
+import { yearOptions } from './years';
 import classes from './App.module.css';
 
 const currentYear = getYear(new Date());
@@ -54,17 +55,42 @@ function App() {
 
 	return (
 		<div className={classes.container}>
-			<div className={classes.header}>
-				<h1 className={classes.heading}>{t('page.title')}</h1>
+			<header className={classes.header}>
+				<div className={classes.band}>
+					<h1 className={classes.heading}>
+						{t('page.title')}{' '}
+						<span className={classes.subtitle}>{t('page.subtitle')}</span>
+					</h1>
 
-				<Controls year={year} onYearChange={handleYearChange} />
-				<Downloads />
-			</div>
+					<Controls year={year} onYearChange={handleYearChange} />
 
-			{browser.name !== 'chrome' && <NoChromeWarning />}
+					<button
+						type="button"
+						className={classes.print}
+						onClick={() => window.print()}
+					>
+						<PrintIcon />
+						{t('page.print')}
+					</button>
+
+					<Downloads year={year} />
+
+					{browser.name !== 'chrome' && <NoChromeWarning />}
+				</div>
+
+				<OlderDownloads years={yearOptions(year)} />
+			</header>
 
 			<Calendar year={year} />
 		</div>
+	);
+}
+
+function PrintIcon() {
+	return (
+		<svg viewBox="0 0 24 24" aria-hidden="true" className={classes.icon}>
+			<path d="M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2M17 9V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4M7 13h10v8H7z" />
+		</svg>
 	);
 }
 

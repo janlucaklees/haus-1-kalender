@@ -1,21 +1,45 @@
-.container {
-	text-align: center;
-	font-size: 6rem;
-	margin-top: 4rem;
-}
-
-.link {
-	display: inline-block;
-	margin-left: 3rem;
-	padding: 0.5rem 3rem;
-	border: 0.5rem solid #0b0020;
+.button {
+	display: inline-flex;
+	align-items: center;
+	gap: 1.5rem;
+	padding: 1.5rem 4rem;
+	border: 0.3rem solid #fff;
 	border-radius: 2rem;
-	color: inherit;
+	color: #fff;
+	font-weight: 500;
 	text-decoration: none;
 }
 
-.link:hover,
-.link:focus-visible {
-	background-color: #0b0020;
-	color: #fff;
+.button:hover {
+	background-color: #2f3c66;
+}
+
+.button:focus-visible {
+	outline: 0.6rem solid #8fb3ff;
+	outline-offset: 0.6rem;
+}
+
+.icon {
+	width: 5rem;
+	height: 5rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.missing {
+	color: #c9d3f0;
+}
+
+.older {
+	margin: 2rem 0 0 7rem;
+	color: #444;
+}
+
+.olderLink {
+	margin-left: 1.5rem;
+	color: inherit;
+	text-decoration: underline;
 }

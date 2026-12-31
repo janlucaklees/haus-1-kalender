@@ -5,7 +5,7 @@ import classes from './NoChromeWarning.module.css';
 function NoChromeWarning() {
 	const { t } = useTranslation();
 
-	return <div className={classes.warning}>{t('page.no-chrome-warning')}</div>;
+	return <p className={classes.warning}>{t('page.no-chrome-warning')}</p>;
 }
 
 export default NoChromeWarning;

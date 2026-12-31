@@ -3,23 +3,61 @@ import { useTranslation } from 'react-i18next';
 import downloads from './downloads.json';
 import classes from './Downloads.module.css';
 
-/** Every year's printed PDF, from the releases; the Downloads workflow writes the list. */
-function Downloads() {
+type DownloadsProps = {
+	year: number;
+};
+
+/** The chosen year's printed PDF, from the releases; the Downloads workflow writes the list. */
+function Downloads({ year }: DownloadsProps) {
 	const { t } = useTranslation();
 
-	if (downloads.length === 0) {
+	const download = downloads.find((entry) => entry.year === year);
+
+	if (download === undefined) {
+		return (
+			<span className={classes.missing}>{t('page.no_pdf', { year })}</span>
+		);
+	}
+
+	return (
+		<a className={classes.button} href={download.url}>
+			<DownloadIcon />
+			{t('page.download_pdf', { year })}
+		</a>
+	);
+}
+
+type OlderDownloadsProps = {
+	years: number[];
+};
+
+/** The PDFs of years that can no longer be chosen. */
+export function OlderDownloads({ years }: OlderDownloadsProps) {
+	const { t } = useTranslation();
+
+	const older = downloads.filter((entry) => entry.year < Math.min(...years));
+
+	if (older.length === 0) {
 		return null;
 	}
 
 	return (
-		<div className={classes.container}>
-			{t('page.download_pdf')}
-			{downloads.map(({ year, url }) => (
-				<a key={year} className={classes.link} href={url}>
+		<div className={classes.older}>
+			{t('page.older_pdfs')}
+			{older.map(({ year, url }) => (
+				<a key={year} className={classes.olderLink} href={url}>
 					{year}
 				</a>
 			))}
 		</div>
+	);
+}
+
+function DownloadIcon() {
+	return (
+		<svg viewBox="0 0 24 24" aria-hidden="true" className={classes.icon}>
+			<path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 11l5 5 5-5M12 4v12" />
+		</svg>
 	);
 }
 
