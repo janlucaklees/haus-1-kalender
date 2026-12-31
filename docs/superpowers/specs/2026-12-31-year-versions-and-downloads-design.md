@@ -25,9 +25,10 @@ Decided by Jan-Luca on 2026-12-30 and 2026-12-31 (D18, D18a, D18b, D19).
 2. **CI on master** (`ci.yml`) as before: `checks`, `smoke`, `promote`, `pages`.
    After `promote`:
    - `release-pdf` (`release-pdf.yml`): reads the version from
-     `.release-please-manifest.json` on `stable`. If its release has no
-     `haus-1-kalender-<year>.pdf`, it prints that year and attaches it. Every
-     release of a year carries that year's PDF, so a fix release prints it again.
+     `.release-please-manifest.json` on `stable`. If it is the first of a year
+     (`2029.0.0`) and its release has no `haus-1-kalender-2029.pdf`, it prints
+     that year and attaches it. One new PDF a year, as Jan-Luca asked; later
+     releases of that year carry none.
    - `downloads` (`downloads.yml`): asks the GitHub API for all releases, takes
      each year's PDF from the newest release that has one, writes
      `src/downloads.json` and the list in the README. If that changed, it opens a

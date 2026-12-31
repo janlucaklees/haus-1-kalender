@@ -22,7 +22,7 @@ backend.
   too.
 - Texts belong in `src/locales/de-DE.json`.
 - Versions follow the calendar year: `2028.1.0` is a release of the 2028
-  calendar, and its release carries `haus-1-kalender-2028.pdf`. On 1 January
+  calendar, and the release `v2028.0.0` carries `haus-1-kalender-2028.pdf`. On 1 January
   `.github/workflows/yearly-release.yml` moves the version on to next year and
   merges both pull requests itself, without anybody. After `promote`, `ci.yml`
   prints the PDF into the new release (`release-pdf.yml`) and writes every
