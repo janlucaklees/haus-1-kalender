@@ -4,10 +4,14 @@
 			"title": "Haus-1 Kalender {{year}}"
 		},
 		"page": {
-			"title": "Der Haus-1 Kalender zum selber Drucken",
-			"select_year": "Jahr auswählen:",
-			"download_pdf": "PDF herunterladen:",
-			"no-chrome-warning": "Achtung! Du benuntz kein Google Chrome. Es kann sein, dass diese Seite nicht richtig funktioniert. Für optimale Ergebnisse nutze Google Chrome."
+			"title": "Haus-1 Kalender",
+			"subtitle": "zum selber Drucken",
+			"select_year": "Jahr auswählen",
+			"print": "Drucken",
+			"download_pdf": "PDF {{year}}",
+			"no_pdf": "Für {{year}} gibt es noch kein PDF",
+			"older_pdfs": "Ältere PDFs:",
+			"no-chrome-warning": "Gedruckt wird am besten mit Google Chrome; in anderen Browsern kann der Kalender verrutschen."
 		},
 		"month_names": [
 			"Januar",
