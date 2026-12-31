@@ -3,10 +3,14 @@ name: Release PDF
 # Prints the calendar of a new year's version on stable and attaches it to
 # that version's release: 2028.0.0 carries haus-1-kalender-2028.pdf. Does
 # nothing for other versions, or when the release has it already. Called from
-# ci.yml once stable has moved; by hand it fills in a missing PDF while stable
-# is still at that version.
+# ci.yml once stable has moved. Started by hand it prints for any version on
+# stable, for a fix to the print released as 2028.0.1. Either way the list of
+# downloads follows (downloads.yml).
 on:
   workflow_call:
+    secrets:
+      RELEASE_PLEASE_TOKEN:
+        required: true
   workflow_dispatch:
 
 permissions:
@@ -52,3 +56,11 @@ jobs:
           TAG: ${{ steps.release.outputs.tag }}
           PDF: ${{ steps.release.outputs.pdf }}
         run: gh release upload "$TAG" "pdfs/$PDF"
+
+  downloads:
+    needs: release-pdf
+    permissions:
+      contents: read
+    uses: ./.github/workflows/downloads.yml # zizmor: ignore[self-repository] actionlint does not know `$/` yet
+    secrets:
+      RELEASE_PLEASE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}

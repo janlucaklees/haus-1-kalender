@@ -8,9 +8,10 @@ Decided by Jan-Luca on 2026-12-30 and 2026-12-31 (D18, D18a, D18b, D19).
   is the first, features bump the minor and fixes the patch number.
 - Once a year a pipeline moves the version on to next year and releases it. It
   needs neither Jan-Luca nor an agent.
-- Exactly one new PDF a year: the first version of a year (`2029.0.0`) is
-  printed from `stable` after `promote`, and the PDF attached to its release. There are no year tags any more; the releases `2026`,
-  `2027` and `2028` stay as they are, as the archive.
+- One new PDF a year: the first version of a year (`2029.0.0`) is printed from
+  `stable` after `promote`, and the PDF attached to its release. A later
+  release gets one when "Release PDF" is started by hand. There are no year tags any more; the releases `2026`
+  and `2027` stay as they are, as the archive.
 - The README and the site list every year's PDF with its year, read from the
   GitHub releases and written into the repository.
 
@@ -27,9 +28,10 @@ Decided by Jan-Luca on 2026-12-30 and 2026-12-31 (D18, D18a, D18b, D19).
    - `release-pdf` (`release-pdf.yml`): reads the version from
      `.release-please-manifest.json` on `stable`. If it is the first of a year
      (`2029.0.0`) and its release has no `haus-1-kalender-2029.pdf`, it prints
-     that year and attaches it. One new PDF a year, as Jan-Luca asked; later
-     releases of that year carry none.
-   - `downloads` (`downloads.yml`): asks the GitHub API for all releases, takes
+     that year and attaches it. One new PDF a year, as Jan-Luca asked. For a
+     fix to the print, release `2029.0.1` and start "Release PDF" by hand: by
+     hand it prints for any version.
+   - `downloads` (`downloads.yml`, called from `release-pdf.yml`): asks the GitHub API for all releases, takes
      each year's PDF from the newest release that has one, writes
      `src/downloads.json` and the list in the README. If that changed, it opens a
      pull request (`chore:`, so no release follows), waits for `checks` and

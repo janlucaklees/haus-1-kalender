@@ -3,7 +3,7 @@ name: Downloads
 # Lists every year's PDF, read from the releases, in src/downloads.json (the
 # site) and in the README. When the list changed, it opens a pull request and
 # merges it once `checks` passed; the run on master after that finds nothing
-# new. Called from ci.yml after release-pdf.yml; by hand it brings the list up
+# new. Called from release-pdf.yml after the PDF; by hand it brings the list up
 # to date.
 on:
   workflow_call:

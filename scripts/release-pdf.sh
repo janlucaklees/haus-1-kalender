@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Decides whether the version checked out (stable) still needs its PDF: the
 # release of 2028.0.0, the one the yearly release makes, carries
-# haus-1-kalender-2028.pdf. One new PDF a year; later releases of that year get
-# none. Writes year, tag and pdf to $GITHUB_OUTPUT, plus needed=true when the
-# PDF has to be printed.
+# haus-1-kalender-2028.pdf. One new PDF a year; a later release of that year
+# gets one only when this is started by hand. Writes year, tag and pdf to
+# $GITHUB_OUTPUT, plus needed=true when the PDF has to be printed.
 # Usage: release-pdf.sh
 set -euo pipefail
 
@@ -18,10 +18,15 @@ pdf="haus-1-kalender-$year.pdf"
 	echo "pdf=$pdf"
 } >>"$GITHUB_OUTPUT"
 
-# Versions from before they followed the year carry no PDF, and only the first
-# version of a year does.
-if [ "$year" -lt 2000 ] || [ "$version" != "$year.0.0" ]; then
-	echo "Version $version is not the first of a year, no PDF."
+# Versions from before they followed the year carry no PDF. On its own, only
+# the first version of a year gets one; started by hand, any version does, for
+# a fix to the print (2028.0.1).
+if [ "$year" -lt 2000 ]; then
+	echo "Version $version does not follow the year, no PDF."
+	exit 0
+fi
+if [ "$version" != "$year.0.0" ] && [ "${GITHUB_EVENT_NAME:-}" != workflow_dispatch ]; then
+	echo "Version $version is not the first of a year; start this by hand for its PDF."
 	exit 0
 fi
 

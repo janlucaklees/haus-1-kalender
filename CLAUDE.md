@@ -22,14 +22,15 @@ backend.
   too.
 - Texts belong in `src/locales/de-DE.json`.
 - Versions follow the calendar year: `2028.1.0` is a release of the 2028
-  calendar, and the release `v2028.0.0` carries `haus-1-kalender-2028.pdf`. On 1 January
-  `.github/workflows/yearly-release.yml` moves the version on to next year and
-  merges both pull requests itself, without anybody. After `promote`, `ci.yml`
-  prints the PDF into the new release (`release-pdf.yml`) and writes every
-  year's PDF into `src/downloads.json` and the README (`downloads.yml`), merged
-  by itself too. The releases `2026`, `2027` and `2028` are the old year
-  releases, kept as the archive. No commit is a breaking change (`feat!:`,
-  `BREAKING CHANGE`): Release Please would move the year on mid-year.
+  calendar, and the release `v2028.0.0` carries `haus-1-kalender-2028.pdf`. A
+  later release gets one only when "Release PDF" is started by hand, for a fix.
+  On 1 January `.github/workflows/yearly-release.yml` moves the version on to
+  next year, unless it got there earlier (by `Release-As` or a breaking change),
+  and merges both pull requests itself, without anybody. After `promote`,
+  `ci.yml` prints the PDF into the new release (`release-pdf.yml`), which then
+  writes every year's PDF into `src/downloads.json` and the README
+  (`downloads.yml`), merged by itself too. The releases `2026` and `2027` are
+  the old year releases, kept as the archive.
 - `.github/workflows/pages.yml` builds the site from `stable`; it prints nothing.
 - Packages are updated once a year, on 28 December, by a scheduled Claude task
   in the cloud, in one pull request. Its prompt relies on `bun run build`, on

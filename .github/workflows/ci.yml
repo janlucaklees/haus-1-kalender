@@ -76,11 +76,5 @@ jobs:
     permissions:
       contents: write
     uses: ./.github/workflows/release-pdf.yml # zizmor: ignore[self-repository] actionlint does not know `$/` yet
-
-  downloads:
-    needs: release-pdf
-    permissions:
-      contents: read
-    uses: ./.github/workflows/downloads.yml # zizmor: ignore[self-repository] actionlint does not know `$/` yet
     secrets:
       RELEASE_PLEASE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}

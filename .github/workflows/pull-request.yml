@@ -3,8 +3,6 @@ name: Pull request
 on:
   pull_request:
     branches: [master]
-    # `edited`: the title becomes the commit message of a squash merge.
-    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -17,21 +15,6 @@ jobs:
     env:
       MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
     steps:
-      # The version's first number is the calendar year; a breaking change
-      # would make Release Please move it on in the middle of the year.
-      - name: No breaking change
-        env:
-          TITLE: ${{ github.event.pull_request.title }}
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          messages="$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json commits \
-            --jq '.commits[] | .messageHeadline + "\n" + .messageBody')"
-          if grep -qiE '^[a-z]+(\([^)]*\))?!:' <<<"$TITLE$(printf '\n%s' "$messages")" ||
-            grep -qE '^BREAKING[ -]CHANGE:' <<<"$messages"; then
-            echo 'No breaking changes: the first number of the version is the calendar year.' >&2
-            exit 1
-          fi
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
