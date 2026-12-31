@@ -4,6 +4,7 @@ import WebFont from 'webfontloader';
 import { getYear } from 'date-fns';
 
 import Controls from './Controls';
+import Downloads from './Downloads';
 import Calendar from './Calendar/Calendar';
 import browser from './browser';
 import NoChromeWarning from './NoChromeWarning';
@@ -57,6 +58,7 @@ function App() {
 				<h1 className={classes.heading}>{t('page.title')}</h1>
 
 				<Controls year={year} onYearChange={handleYearChange} />
+				<Downloads />
 			</div>
 
 			{browser.name !== 'chrome' && <NoChromeWarning />}

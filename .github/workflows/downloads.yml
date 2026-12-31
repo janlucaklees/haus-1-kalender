@@ -1,0 +1,51 @@
+name: Downloads
+
+# Lists every year's PDF, read from the releases, in src/downloads.json (the
+# site) and in the README. When the list changed, it opens a pull request and
+# merges it once `checks` passed; the run on master after that finds nothing
+# new. Called from release-pdf.yml after the PDF; by hand it brings the list up
+# to date.
+on:
+  workflow_call:
+    secrets:
+      RELEASE_PLEASE_TOKEN:
+        required: true
+  workflow_dispatch:
+
+concurrency:
+  group: downloads
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+
+jobs:
+  downloads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+          # Pull requests and merges made with the workflow's own token start no
+          # checks and no run on master.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          persist-credentials: true # pushes the branch of the pull request
+      - uses: cachix/install-nix-action@v32
+      - uses: jdx/mise-action@v5
+
+      - name: Write the list
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            >"$RUNNER_TEMP/releases.json"
+          mise run downloads "$RUNNER_TEMP/releases.json"
+
+      - name: Merge it
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+        run: scripts/merge-downloads.sh

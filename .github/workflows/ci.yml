@@ -1,8 +1,9 @@
 name: CI
 
-# What happens to a commit on master: it is checked, stable moves to it, and
-# the site is built from stable and deployed. The yearly package update (see
-# CLAUDE.md) knows this file and its jobs by name.
+# What happens to a commit on master: it is checked, stable moves to it, the
+# site is built from stable and deployed, the first release of a year gets its
+# PDF, and the list of PDFs on the site and in the README follows. The yearly
+# package update (see CLAUDE.md) knows this file and its jobs by name.
 on:
   push:
     branches: [master]
@@ -69,3 +70,11 @@ jobs:
       pages: write
       id-token: write
     uses: ./.github/workflows/pages.yml # zizmor: ignore[self-repository] actionlint does not know `$/` yet
+
+  release-pdf:
+    needs: promote
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release-pdf.yml # zizmor: ignore[self-repository] actionlint does not know `$/` yet
+    secrets:
+      RELEASE_PLEASE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
