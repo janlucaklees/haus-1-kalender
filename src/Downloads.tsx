@@ -31,11 +31,11 @@ type OlderDownloadsProps = {
 	years: number[];
 };
 
-/** The PDFs of years that can no longer be chosen. */
+/** The PDFs of years that have no button to choose them. */
 export function OlderDownloads({ years }: OlderDownloadsProps) {
 	const { t } = useTranslation();
 
-	const older = downloads.filter((entry) => entry.year < Math.min(...years));
+	const older = downloads.filter((entry) => !years.includes(entry.year));
 
 	if (older.length === 0) {
 		return null;
