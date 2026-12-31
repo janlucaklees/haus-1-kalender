@@ -1,0 +1,53 @@
+name: Release PDF
+
+# Prints the calendar of the version on stable and attaches it to that
+# version's release: version 2028.1.0 carries haus-1-kalender-2028.pdf. Does
+# nothing when the release has it already. Called from ci.yml once stable has
+# moved; by hand it fills in a PDF that is missing.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+
+jobs:
+  release-pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # attaches the PDF to the release
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: stable
+          fetch-depth: 2 # tells whether the last commit changed the version
+          persist-credentials: false
+
+      - name: Find the release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/release-pdf.sh
+
+      - if: steps.release.outputs.needed
+        uses: cachix/install-nix-action@v32
+      - if: steps.release.outputs.needed
+        uses: jdx/mise-action@v5
+
+      - name: Print the year
+        if: steps.release.outputs.needed
+        env:
+          PDF_YEAR: ${{ steps.release.outputs.year }}
+        run: mise run pdf "$PDF_YEAR"
+
+      - name: Attach it to the release
+        if: steps.release.outputs.needed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+          PDF: ${{ steps.release.outputs.pdf }}
+        run: gh release upload "$TAG" "pdfs/$PDF"

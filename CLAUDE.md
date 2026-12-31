@@ -21,11 +21,16 @@ backend.
 - The page lives under `/haus-1-kalender/` (`base` in `vite.config.ts`), locally
   too.
 - Texts belong in `src/locales/de-DE.json`.
-- `.github/workflows/pages.yml` prints this year and next year into the site, at
-  the two fixed addresses the README links to, and runs again on 1 January.
-- `.github/workflows/yearly-pdf.yml` prints next year from `stable` on 1 January
-  and keeps it in a release named after the year; by hand it takes any year.
+- Versions follow the calendar year: `2028.1.0` is a release of the 2028
+  calendar, and its release carries `haus-1-kalender-2028.pdf`. On 1 January
+  `.github/workflows/yearly-release.yml` moves the version on to next year and
+  merges both pull requests itself, without anybody. After `promote`, `ci.yml`
+  prints the PDF into the new release (`release-pdf.yml`) and writes every
+  year's PDF into `src/downloads.json` and the README (`downloads.yml`), merged
+  by itself too. The releases `2026`, `2027` and `2028` are the old year
+  releases, kept as the archive.
+- `.github/workflows/pages.yml` builds the site from `stable`; it prints nothing.
 - Packages are updated once a year, on 28 December, by a scheduled Claude task
   in the cloud, in one pull request. Its prompt relies on `bun run build`, on
   `.github/workflows/ci.yml` with its jobs `checks`, `smoke`, `promote` and
-  `pages`, and on the workflows "Yearly PDF" and "Regression".
+  `pages`, and on the workflows "Yearly release" and "Regression".

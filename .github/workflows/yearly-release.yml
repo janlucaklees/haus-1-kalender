@@ -1,0 +1,54 @@
+name: Yearly release
+
+# On 1 January the version moves on to next year (2029.0.0) and is released:
+# this run opens a pull request that tells Release Please the version, merges
+# it once `checks` passed, then merges the release pull request Release Please
+# makes from it. Nobody has to step in. The PDF follows once stable has moved
+# (release-pdf.yml, called from ci.yml). By hand it does the same for a given
+# year. The yearly package update (see CLAUDE.md) knows this workflow by name.
+on:
+  schedule:
+    - cron: '0 0 1 1 *'
+  workflow_dispatch:
+    inputs:
+      year:
+        description: Year to move the version to. Defaults to next year.
+        required: false
+        type: string
+
+concurrency:
+  group: yearly-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  yearly-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+          # Pull requests and merges made with the workflow's own token start no
+          # checks and no run on master.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          persist-credentials: true # pushes the branch of the pull request
+
+      - name: Choose the year
+        id: year
+        env:
+          REQUESTED_YEAR: ${{ github.event.inputs.year || '' }}
+        run: |
+          year="${REQUESTED_YEAR:-$(($(date -u +%Y) + 1))}"
+          case "$year" in
+            [0-9][0-9][0-9][0-9]) echo "year=$year" >>"$GITHUB_OUTPUT" ;;
+            *) echo "Invalid year: $year" >&2; exit 1 ;;
+          esac
+
+      - name: Move the version on and release it
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          YEAR: ${{ steps.year.outputs.year }}
+        run: scripts/yearly-release.sh "$YEAR"

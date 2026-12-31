@@ -131,16 +131,16 @@ run = "mise run print:run bun test ./tests"
 
 # --- Print -----------------------------------------------------------------
 
-[tasks.pdfs]
-description = "Print this year and next year into dist/, under the fixed names the README links to"
-depends = ["build"]
-run = "mise run print:run bun scripts/print-site-pdfs.ts"
-
 [tasks.pdf]
-description = "Print one year into pdfs/, for the release named after it"
+description = "Print one year into pdfs/, for the release of its version"
 depends = ["build"]
 usage = 'arg "<year>"'
 run = 'mise run print:run bun scripts/print-year-pdf.ts "$usage_year"'
+
+[tasks.downloads]
+description = "Write every year's PDF into the site and the README, from the releases the GitHub API lists"
+usage = 'arg "<releases_json>"'
+run = '{{vars.nix}} bun scripts/update-downloads.ts "$usage_releases_json"'
 
 [tasks."print:run"]
 hide = true
