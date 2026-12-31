@@ -1,9 +1,9 @@
 name: CI
 
 # What happens to a commit on master: it is checked, stable moves to it, the
-# site is built from stable and deployed, the release of a new version gets its
-# PDF, and the list of PDFs on the site and in the README follows. The yearly package update (see
-# CLAUDE.md) knows this file and its jobs by name.
+# site is built from stable and deployed, the first release of a year gets its
+# PDF, and the list of PDFs on the site and in the README follows. The yearly
+# package update (see CLAUDE.md) knows this file and its jobs by name.
 on:
   push:
     branches: [master]

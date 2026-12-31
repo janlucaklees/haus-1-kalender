@@ -27,8 +27,8 @@ jobs:
         run: |
           messages="$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json commits \
             --jq '.commits[] | .messageHeadline + "\n" + .messageBody')"
-          if grep -qE '^[a-z]+(\([^)]*\))?!:' <<<"$TITLE" ||
-            grep -qE '^[a-z]+(\([^)]*\))?!:|BREAKING[ -]CHANGE' <<<"$messages"; then
+          if grep -qiE '^[a-z]+(\([^)]*\))?!:' <<<"$TITLE" ||
+            grep -qiE '^[a-z]+(\([^)]*\))?!:|BREAKING[ -]CHANGE' <<<"$messages"; then
             echo 'No breaking changes: the first number of the version is the calendar year.' >&2
             exit 1
           fi

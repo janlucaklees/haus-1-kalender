@@ -8,8 +8,8 @@ Decided by Jan-Luca on 2026-12-30 and 2026-12-31 (D18, D18a, D18b, D19).
   is the first, features bump the minor and fixes the patch number.
 - Once a year a pipeline moves the version on to next year and releases it. It
   needs neither Jan-Luca nor an agent.
-- The PDF of a version is printed from `stable` after `promote`, and attached to
-  that version's release. There are no year tags any more; the releases `2026`,
+- Exactly one new PDF a year: the first version of a year (`2029.0.0`) is
+  printed from `stable` after `promote`, and the PDF attached to its release. There are no year tags any more; the releases `2026`,
   `2027` and `2028` stay as they are, as the archive.
 - The README and the site list every year's PDF with its year, read from the
   GitHub releases and written into the repository.
