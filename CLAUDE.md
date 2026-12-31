@@ -28,7 +28,8 @@ backend.
   prints the PDF into the new release (`release-pdf.yml`) and writes every
   year's PDF into `src/downloads.json` and the README (`downloads.yml`), merged
   by itself too. The releases `2026`, `2027` and `2028` are the old year
-  releases, kept as the archive.
+  releases, kept as the archive. No commit is a breaking change (`feat!:`,
+  `BREAKING CHANGE`): Release Please would move the year on mid-year.
 - `.github/workflows/pages.yml` builds the site from `stable`; it prints nothing.
 - Packages are updated once a year, on 28 December, by a scheduled Claude task
   in the cloud, in one pull request. Its prompt relies on `bun run build`, on
