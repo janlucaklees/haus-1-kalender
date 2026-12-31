@@ -26,7 +26,7 @@ commit-msg:
     # make Release Please move it on in the middle of the year.
     no-breaking-change:
       run: |
-        grep -q 'BREAKING[ -]CHANGE' {1} || exit 0
+        grep -qE '^BREAKING[ -]CHANGE:' {1} || exit 0
         echo 'No breaking changes: the first number of the version is the calendar year.' >&2
         exit 1
 
