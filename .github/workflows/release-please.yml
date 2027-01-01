@@ -10,9 +10,22 @@ permissions:
 jobs:
   release-please:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # the release branch, the tag and the release
+      pull-requests: write
+      actions: write # starts the checks below
     steps:
       - uses: googleapis/release-please-action@v5
+        id: release
         with:
-          # Pull requests made with the workflow's own token start no checks,
-          # and `master` would never take them.
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          token: ${{ github.token }}
+      # The checks of a pull request made with the workflow's own token wait for
+      # somebody to approve them. Started by name they run right away, and the
+      # job `checks` counts for the newest commit of the release branch. When this
+      # step failed, start "Pull request" by hand on that branch.
+      - if: steps.release.outputs.prs_created == 'true'
+        run: gh workflow run pull-request.yml --ref "$BRANCH"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
