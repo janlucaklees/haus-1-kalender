@@ -1,7 +1,7 @@
 name: Regression
 
-# Probe, never merged: does a job `checks` started by name satisfy the required
-# check of a pull request that was opened with the workflow's own token?
+# Probe, never merged: does a commit status `checks`, set with the workflow's own
+# token, satisfy the required check of a pull request opened with that token?
 on:
   workflow_dispatch:
 
@@ -9,22 +9,20 @@ permissions:
   contents: read
 
 jobs:
-  open:
+  probe:
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
+      statuses: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - run: |
           gh pr create --base master --head "$GITHUB_REF_NAME" \
-            --title 'chore: probe the checks of a token pull request (will be closed)' \
+            --title 'chore: probe the status of a token pull request (will be closed)' \
             --body 'A probe, will be closed and never merged.'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-
-  checks:
-    needs: open
-    runs-on: ubuntu-latest
-    steps:
-      - run: sleep 90
+      - run: gh api "repos/$GH_REPO/statuses/$GITHUB_SHA" -f state=failure -f context=checks
+      - run: sleep 60
+      - run: gh api "repos/$GH_REPO/statuses/$GITHUB_SHA" -f state=success -f context=checks
