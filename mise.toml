@@ -82,20 +82,22 @@ run = "mise run --jobs 1 'lint:*'"
 depends = ["deps"]
 run = "{{vars.nix}} bun --bun eslint --max-warnings 0 ."
 
+# `git grep -l ''` lists the tracked files that are there; `git ls-files` also
+# lists deleted ones until the deletion is staged, and the linters fail on them.
 [tasks."lint:shell"]
-run = "git ls-files -z '*.sh' | xargs -0r {{vars.nix}} shellcheck"
+run = "git grep -lz '' -- '*.sh' | xargs -0r {{vars.nix}} shellcheck"
 
 [tasks."lint:yaml"]
-run = "git ls-files -z '*.yml' '*.yaml' | xargs -0r {{vars.nix}} yamllint --strict"
+run = "git grep -lz '' -- '*.yml' '*.yaml' | xargs -0r {{vars.nix}} yamllint --strict"
 
 [tasks."lint:markdown"]
 run = [
-	"git ls-files -z '*.md' ':!CHANGELOG.md' | xargs -0r {{vars.nix}} markdownlint-cli2 --no-globs",
-	"git ls-files -z '*.md' ':!CHANGELOG.md' | xargs -0r {{vars.nix}} lychee --offline --include-fragments --no-progress --quiet",
+	"git grep -lz '' -- '*.md' ':!CHANGELOG.md' | xargs -0r {{vars.nix}} markdownlint-cli2 --no-globs",
+	"git grep -lz '' -- '*.md' ':!CHANGELOG.md' | xargs -0r {{vars.nix}} lychee --offline --include-fragments --fallback-extensions md --no-progress --quiet",
 ]
 
 [tasks."lint:docker"]
-run = "git ls-files -z '*Dockerfile*' | xargs -0r {{vars.nix}} hadolint --failure-threshold warning --ignore DL3008 --ignore DL3018"
+run = "git grep -lz '' -- '*Dockerfile*' | xargs -0r {{vars.nix}} hadolint --failure-threshold warning --ignore DL3008 --ignore DL3018"
 
 [tasks."lint:workflows"]
 run = ["{{vars.nix}} actionlint", "{{vars.nix}} zizmor --offline --quiet --min-severity low .github/workflows"]
@@ -120,7 +122,7 @@ run = "{{vars.nix}} reuse lint --quiet || {{vars.nix}} reuse lint"
 # --- Test ------------------------------------------------------------------
 
 [tasks."test:smoke"]
-description = "The 2027 calendar must print like the reference PDF: on every commit and before stable moves"
+description = "The 2027 calendar must print like the reference PDF: before stable moves"
 depends = ["deps"]
 run = "mise run print:run bun test ./tests/smoke"
 

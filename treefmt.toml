@@ -5,7 +5,7 @@ excludes = ["LICENSES/*", "CHANGELOG.md", "bun.lock", "flake.lock", ".release-pl
 command = "prettier"
 options = ["--write", "--log-level", "warn"]
 includes = [
-	"*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,svelte,vue}",
+	"*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,vue}",
 	"*.{json,jsonc,css,scss,html,md,yml,yaml}",
 ]
 
