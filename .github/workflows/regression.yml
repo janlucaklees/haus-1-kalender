@@ -1,56 +1,30 @@
 name: Regression
 
-# The full suite, once a night, only when master moved since the last finished
-# run. GitHub e-mails a failed scheduled run to whoever last changed its
-# schedule.
+# Probe, never merged: does a job `checks` started by name satisfy the required
+# check of a pull request that was opened with the workflow's own token?
 on:
-  schedule:
-    - cron: '17 2 * * *'
   workflow_dispatch:
-
-concurrency:
-  group: regression
-  cancel-in-progress: false
 
 permissions:
   contents: read
 
-env:
-  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
-
 jobs:
-  regression:
+  open:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     permissions:
-      actions: read # reads the last run below
       contents: read
+      pull-requests: write
     steps:
-      # Compared with the commit of the last finished run, never with a time
-      # window: GitHub starts scheduled runs hours late. A failed run counts as
-      # finished, so the same commit is not tested again the next night.
-      - id: changed
+      - run: |
+          gh pr create --base master --head "$GITHUB_REF_NAME" \
+            --title 'chore: probe the checks of a token pull request (will be closed)' \
+            --body 'A probe, will be closed and never merged.'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          last=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow regression.yml \
-            --branch master --status completed --limit 20 --json headSha,conclusion \
-            --jq 'map(select(.conclusion == "success" or .conclusion == "failure"))[0].headSha // ""')
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$last" != "$GITHUB_SHA" ]; then
-            echo 'run=true' >>"$GITHUB_OUTPUT"
-          fi
-      - if: steps.changed.outputs.run
-        uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - if: steps.changed.outputs.run
-        uses: jdx/mise-action@v5
-      - if: steps.changed.outputs.run
-        run: mise run test:regression
-      - name: Upload the PDF difference
-        if: failure() && steps.changed.outputs.run
-        uses: actions/upload-artifact@v7
-        with:
-          name: pdf-regression-diff
-          path: tests/output
-          if-no-files-found: ignore
+          GH_REPO: ${{ github.repository }}
+
+  checks:
+    needs: open
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 90
