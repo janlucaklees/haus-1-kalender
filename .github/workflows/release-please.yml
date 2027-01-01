@@ -19,12 +19,11 @@ jobs:
         id: release
         with:
           token: ${{ github.token }}
-      # The checks of a pull request made with the workflow's own token wait for
-      # somebody to approve them. Started by name they run right away, and the
-      # job `checks` counts for the newest commit of the release branch. When this
-      # step failed, start "Pull request" by hand on that branch.
+      # No check runs by itself on a pull request made with the workflow's own
+      # token (see release-checks.yml). When this step failed, start "Release
+      # checks" by hand on the release branch.
       - if: steps.release.outputs.prs_created == 'true'
-        run: gh workflow run pull-request.yml --ref "$BRANCH"
+        run: gh workflow run release-checks.yml --ref "$BRANCH"
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
