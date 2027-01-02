@@ -1,6 +1,6 @@
 {
 	"name": "community_house_calendar",
-	"version": "2028.0.0",
+	"version": "2028.1.0",
 	"private": true,
 	"description": "Printable website for the community houses calendar",
 	"type": "module",
