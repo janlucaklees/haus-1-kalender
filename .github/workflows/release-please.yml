@@ -27,4 +27,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          BRANCH: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
+          # GitHub reads this also when the step is skipped, and then there is no `pr`.
+          BRANCH: ${{ fromJSON(steps.release.outputs.pr || '{}').headBranchName }}
