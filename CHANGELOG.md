@@ -1,5 +1,17 @@
 # Changelog
 
+## [2028.1.0](https://github.com/janlucaklees/haus-1-kalender/compare/v2028.0.0...v2028.1.0) (2027-01-02)
+
+
+### Features
+
+* show the page's controls in one dark band ([#47](https://github.com/janlucaklees/haus-1-kalender/issues/47)) ([7b83e68](https://github.com/janlucaklees/haus-1-kalender/commit/7b83e686b31035e20c0173d545fb9472cda3e28e))
+
+
+### Bug Fixes
+
+* print a release from the commit of its tag ([75c4adc](https://github.com/janlucaklees/haus-1-kalender/commit/75c4adc33137d351c0e29d863a72bfcf14d41907))
+
 ## [2028.0.0](https://github.com/janlucaklees/haus-1-kalender/compare/v1.0.0...v2028.0.0) (2026-12-31)
 
 
