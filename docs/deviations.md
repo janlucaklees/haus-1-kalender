@@ -8,7 +8,7 @@ Reason: the PDF is what people fetch, and one new PDF a year was decided on
 2026-12-31 (D18). Most later releases change the page around the calendar, not the
 print, and the site always shows its newest version.
 Ends: permanent
-Approved: open
+Approved: 2026-12-31
 
 R13 (year releases next to the version releases) ended on 2026-12-31. The year
 releases `2026` and `2027` stay as the archive.
